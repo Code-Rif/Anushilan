@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cookieOptions, getSupabaseConfig } from "./config";
 
 export async function createAuthClient({ readOnly = false } = {}) {
@@ -18,4 +19,12 @@ export async function createAuthClient({ readOnly = false } = {}) {
       },
     },
   });
+}
+
+export async function requireStudent(options = { readOnly: true }) {
+  const client = await createAuthClient(options);
+  if (!client) redirect("/login");
+  const { data: { user } } = await client.auth.getUser();
+  if (!user?.email || !user.email_confirmed_at) redirect("/login");
+  return { client, userId: user.id, email: user.email };
 }

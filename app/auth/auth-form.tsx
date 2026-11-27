@@ -44,6 +44,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
             {!state.issue && !register && <Suspense fallback={null}><LoginNotice /></Suspense>}
             <button className="button primary" disabled={pending}>{pending ? t.pending : title}<span aria-hidden="true">→</span></button>
           </form>
+          {!register && <Link className="text-link" href="/forgot-password">{t.forgotPassword}</Link>}
           <p className="form-switch">{register ? t.haveAccount : t.needAccount}{" "}
             <Link href={register ? "/login" : "/register"}>{register ? t.login : t.register}</Link></p>
         </>

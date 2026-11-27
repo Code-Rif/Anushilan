@@ -9,10 +9,17 @@ export async function GET(request: NextRequest) {
   if (code || (token && params.get("type") === "email")) {
     const client = await createAuthClient();
     if (client) {
-      const { error } = code
-        ? await client.auth.exchangeCodeForSession(code)
-        : await client.auth.verifyOtp({ token_hash: token!, type: "email" });
-      if (!error) destination = "/dashboard";
+      if (code) {
+        const { data, error } = await client.auth.exchangeCodeForSession(code);
+        if (!error) {
+          // The PKCE exchange returns the flow type alongside the session.
+          const recovery = "redirectType" in data && data.redirectType === "recovery";
+          destination = recovery ? "/dashboard/password" : "/dashboard";
+        }
+      } else {
+        const { error } = await client.auth.verifyOtp({ token_hash: token!, type: "email" });
+        if (!error) destination = "/dashboard";
+      }
     } else {
       destination = "/login?notice=unavailable";
     }

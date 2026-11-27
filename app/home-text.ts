@@ -2,7 +2,7 @@ export const homeText = {
   bn: {
     brand: "অনুশীলন",
     title: "সরকারি চাকরির প্রস্তুতি",
-    intro: "আজকের নমুনা প্রশ্নটি দিয়ে শুরু করো। আগে নিজে সমাধান করো, তারপর উত্তরের সঙ্গে মিলিয়ে দেখো।",
+    intro: "শতকরা, লাভ ও ক্ষতি অথবা সরল সুদ বেছে নাও। অ্যাকাউন্ট ছাড়াই পাঁচটি প্রশ্নের উত্তর দাও ও সমাধান দেখো।",
     topic: "নমুনা প্রশ্ন · গণিত",
     question: "একটি বইয়ের দাম ৪০০ টাকা। ১৫% ছাড়ে বইটির দাম কত হবে?",
     reveal: "উত্তর ও ব্যাখ্যা দেখো",
@@ -12,7 +12,7 @@ export const homeText = {
   en: {
     brand: "Anushilan",
     title: "Government job exam preparation",
-    intro: "Start with today’s sample question. Try solving it yourself, then check your answer.",
+    intro: "Choose percentages, profit and loss, or simple interest. Try five questions without an account and see each solution.",
     topic: "Sample question · Mathematics",
     question: "A book costs 400 taka. How much will it cost after a 15% discount?",
     reveal: "Show answer and explanation",

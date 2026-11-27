@@ -48,3 +48,24 @@ export async function logout() {
   }
   redirect("/login");
 }
+
+export async function requestReset(_previous: AuthState, form: FormData): Promise<AuthState> {
+  const email = String(form.get("email") ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { issue: "email" };
+  const client = await createAuthClient();
+  if (!client) return { issue: "unavailable" };
+  const { error } = await client.auth.resetPasswordForEmail(email);
+  return error ? { issue: issueFor(error) } : { checkInbox: true };
+}
+
+export async function savePassword(_previous: AuthState, form: FormData): Promise<AuthState> {
+  const password = form.get("password");
+  if (typeof password !== "string" || password.length < 8) return { issue: "short" };
+  const client = await createAuthClient();
+  if (!client) return { issue: "unavailable" };
+  const { data } = await client.auth.getUser();
+  if (!data.user?.email_confirmed_at) redirect("/forgot-password");
+  const { error } = await client.auth.updateUser({ password });
+  if (error) return { issue: issueFor(error) };
+  redirect("/dashboard");
+}

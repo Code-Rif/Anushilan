@@ -51,7 +51,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const t = studentText[language];
   const home = homeText[language];
   const title = path === "/login" ? t.login : path === "/register" ? t.register :
-    path === "/dashboard" ? t.dashboard : home.title;
+    path === "/forgot-password" ? t.resetPassword : path === "/dashboard/password" ? t.newPassword :
+    path === "/dashboard/practice" || path === "/practice" ? t.math : path === "/dashboard" ? t.dashboard : home.title;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -73,7 +74,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 onClick={() => changeLanguage(option)}>{option === "bn" ? "বাংলা" : "English"}</button>
             ))}
           </div>
-          {path !== "/dashboard" && <Link href={path === "/login" ? "/register" : "/login"} className="top-login">
+          {!path.startsWith("/dashboard") && <Link href={path === "/login" ? "/register" : "/login"} className="top-login">
             {path === "/login" ? t.register : t.login}<span aria-hidden="true">↗</span>
           </Link>}
         </div>

@@ -18,7 +18,7 @@ export default function HomeScreen() {
           <h1>{home.title}<span className="title-dot" aria-hidden="true">{language === "bn" ? "।" : "."}</span></h1>
           <p>{home.intro}</p>
           <div className="hero-actions">
-            <Link className="button primary" href="/register">{t.register}<span aria-hidden="true">↗</span></Link>
+            <Link className="button primary" href="/practice">{t.guestQuiz}<span aria-hidden="true">→</span></Link>
             <a className="text-link" href="#sample">{t.trySample}<span aria-hidden="true">↓</span></a>
           </div>
         </div>
