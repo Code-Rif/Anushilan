@@ -1,6 +1,6 @@
 # অনুশীলন · Anushilan
 
-Bangla-first government job exam preparation. Open `/practice` to choose a five-question set on percentages, profit and loss, or simple interest, see the worked solutions, and try again as a guest. Signed-in students can save attempts from their dashboard and review their ten most recent results. Both paths support Bangla and English.
+Bangla-first government job exam preparation. Open `/practice` to choose from nine five-question maths sets, or `/mock-test` for a mixed paper drawn from the three foundation topics. Each question has a worked solution in Bangla and English. Signed-in students can save attempts from their dashboard and review their ten most recent results.
 
 ## Try the MVP
 

@@ -52,7 +52,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const home = homeText[language];
   const title = path === "/login" ? t.login : path === "/register" ? t.register :
     path === "/forgot-password" ? t.resetPassword : path === "/dashboard/password" ? t.newPassword :
-    path === "/dashboard/practice" || path === "/practice" ? t.math : path === "/dashboard" ? t.dashboard : home.title;
+    path === "/mock-test" ? home.mock : path.startsWith("/notes/") ? home.notes :
+    path === "/dashboard/practice" || path.startsWith("/practice") ? t.math : path === "/dashboard" ? t.dashboard : home.title;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -64,7 +65,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <header className="masthead"><div className="frame masthead-inner">
         <Link href="/" className="wordmark"><BookMark />{home.brand}</Link>
         <nav className="site-nav" aria-label={language === "bn" ? "প্রধান মেনু" : "Main menu"}>
-          <Link href="/#sample">{t.practice}</Link>
+          <Link href="/#library">{home.library}</Link>
+          <Link href="/mock-test" aria-current={path === "/mock-test" ? "page" : undefined}>{home.mock}</Link>
           <Link href="/dashboard" prefetch={false} aria-current={path === "/dashboard" ? "page" : undefined}>{t.dashboard}</Link>
         </nav>
         <div className="masthead-actions">

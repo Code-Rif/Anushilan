@@ -1,5 +1,6 @@
 export const studentText = {
   bn: {
+    allAnswers: "সব উত্তর", mistakes: "ভুল উত্তর", reviewTopic: "এই বিষয়ের নোট পড়ো",
     guestQuiz: "বিনামূল্যে অনুশীলন করো",
     guestNote: "অতিথি হিসেবে তোমার ফলাফল শুধু এই পাতায় দেখা যাবে।",
     registerForHistory: "পরের ফলাফলগুলো রাখতে অ্যাকাউন্ট খোলো",
@@ -37,6 +38,7 @@ export const studentText = {
     },
   },
   en: {
+    allAnswers: "All answers", mistakes: "Mistakes", reviewTopic: "Review this topic",
     guestQuiz: "Try free practice",
     guestNote: "As a guest, you can see your result on this page only.",
     registerForHistory: "Create an account to save future results",

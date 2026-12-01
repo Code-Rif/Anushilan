@@ -54,3 +54,16 @@
   .hero .hero-copy { padding-block: 25px; }
   .hero .open-book-arrow { right: 12px; bottom: 12px; }
 }
+.home-main .hero { background: radial-gradient(ellipse at 0 0, #454078, transparent 65%), #262448; border: 0; border-radius: 22px; }
+.hero .hero-copy > p { color: #e2def4; }
+.hero .primary { color: #302648; background: #ffcf9f; border-color: transparent; }
+.hero .text-link { text-decoration-color: #b9add8; }
+.hero .book-scene { background-color: #c5b4e9; background-image: linear-gradient(#55497914 1px,transparent 1px),linear-gradient(90deg,#55497914 1px,transparent 1px),linear-gradient(125deg,#b6addd,#ded0ed 75%); background-size: 22px 22px,22px 22px,auto; }
+.drafting-ring { grid-area: 1/1; width: min(70%, 300px); aspect-ratio: 1; border-radius: 50%; background: #f4deac; border: 1px solid #9784aa; box-shadow: 0 0 0 8px #e0d3ef,0 0 0 9px #a99bc2; }
+.hero .workbook { background: #12665f; border-color: #174844; }
+.hero .book-spine { background: linear-gradient(90deg,#124d4b,#328078 68%,#134e47 86%,#64a392); }
+.hero .cover-geometry { background: #17534e; }
+.hero .book-face { border-color: #b8d6b9; }
+.sample-tab { position: absolute; right: 12px; bottom: 12px; border-radius: 100px; padding: 6px 16px; background: #fff9ee; color: var(--ink); box-shadow: 0 2px 8px #38305220; font-weight: 650; font-size: .9rem; }
+.sample-card .sample-heading { background: #ecebf8; }
+@media (max-width:650px) { .drafting-ring { width: 155px; } }
