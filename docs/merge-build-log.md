@@ -66,3 +66,11 @@ looked like being logged out. Fix:
   in the header; guests keep the লগইন link.
 - /login and /register now redirect confirmed users to /dashboard.
 Verified: lint + tsc + build pass; local smoke test /auth/me → null as guest.
+
+## 2026-12-03 — Video lessons ported from v1
+
+Rif pointed out the v1 bank page's video section never made it into v2.
+Added lib/study/videos.ts with the same 9 YouTube lectures in order
+(শব্দের শ্রেণিবিভাগ → পদ প্রকরণ) and a ভিডিও পাঠ section at the foot of
+/lessons; videos with a matching DB topic link straight to that topic's
+quiz. Verified locally: /lessons renders 9 embeds.

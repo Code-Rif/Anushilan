@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toggleLesson } from "@/lib/study/actions";
 import { lessonModules, lessons } from "@/lib/study/lessons";
+import { lessonVideos } from "@/lib/study/videos";
 import { useCopy } from "../site-shell";
 import "../study.css";
 
@@ -96,6 +97,37 @@ export default function LessonList({
           </div>
         </section>
       ))}
+      <section aria-labelledby="video-lessons">
+        <h2 id="video-lessons">{t.videosTitle}</h2>
+        <p className="practice-intro">{t.videosIntro}</p>
+        <div className="video-grid">
+          {lessonVideos.map((video) => {
+            const topicId = video.topic ? topicIdByName[video.topic] : undefined;
+            return (
+              <article key={video.n} className="practice-card video-card">
+                <h3>
+                  Video {video.n} — {video.title}
+                </h3>
+                <iframe
+                  className="video-frame"
+                  src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0`}
+                  title={`Video ${video.n} — ${video.title}`}
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+                {topicId !== undefined && (
+                  <p>
+                    <Link className="text-link" href={`/quiz/topic/${topicId}`}>
+                      {t.practiceTopic} <span aria-hidden="true">→</span>
+                    </Link>
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
     </main>
   );
 }
