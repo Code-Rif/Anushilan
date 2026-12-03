@@ -1,0 +1,339 @@
+import "server-only";
+import { createAuthClient } from "@/lib/supabase/server";
+import { lessonIds } from "./lessons";
+
+// Read models for the study features (practice index, quizzes, notebook,
+// lessons, dashboard). All access goes through the server Supabase client;
+// questions/topics are public-read under RLS, user data is owner-only.
+//
+// NOTE on duplicates: seed.sql was accidentally run twice against the
+// production database, so until cleanup-dedupe.sql is run every question
+// exists twice. Reads therefore dedupe by question text inside each set —
+// a no-op once the database is cleaned.
+
+export type QuizMode = "topic" | "library" | "quick_mix" | "notebook";
+
+export type QuizQuestion = {
+  id: number;
+  question: string;
+  options: string[];
+};
+
+export type QuizData = {
+  mode: QuizMode;
+  title: string;
+  topicId: number | null;
+  libraryGroup: string | null;
+  questions: QuizQuestion[];
+};
+
+export type TopicSummary = { id: number; name: string; count: number };
+export type LibrarySummary = { group: string; slug: string; count: number };
+
+export const libraryGroups = [
+  { group: "Video 1", slug: "video-1" },
+  { group: "Video 2", slug: "video-2" },
+] as const;
+
+export function libraryGroupForSlug(slug: string): string | null {
+  return libraryGroups.find((entry) => entry.slug === slug)?.group ?? null;
+}
+
+type QuestionRow = {
+  id: number;
+  topic_id: number | null;
+  library_group: string | null;
+  question: string;
+  options: unknown;
+};
+
+function toOptions(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is string => typeof item === "string");
+}
+
+function dedupeByText<T extends { question: string }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const row of rows) {
+    if (seen.has(row.question)) continue;
+    seen.add(row.question);
+    out.push(row);
+  }
+  return out;
+}
+
+function shuffled<T>(rows: T[]): T[] {
+  const copy = [...rows];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+
+// Embedded one-to-one joins come back typed as arrays without generated
+// database types; at runtime they are single objects. Normalize both.
+function firstOf(value: unknown): Record<string, unknown> | null {
+  if (Array.isArray(value)) return (value[0] as Record<string, unknown>) ?? null;
+  if (value && typeof value === "object") return value as Record<string, unknown>;
+  return null;
+}
+
+async function readClient() {
+  return createAuthClient({ readOnly: true });
+}
+
+export async function getPracticeIndex(): Promise<{
+  topics: TopicSummary[];
+  library: LibrarySummary[];
+  totalQuestions: number;
+} | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const [topicsResult, questionsResult] = await Promise.all([
+    client.from("topics").select("id, name, sort_order").order("sort_order"),
+    client.from("questions").select("id, topic_id, library_group, question").limit(2000),
+  ]);
+  if (topicsResult.error || questionsResult.error || !topicsResult.data) return null;
+
+  const rows = (questionsResult.data ?? []) as QuestionRow[];
+  const topicCounts = new Map<number, Set<string>>();
+  const libraryCounts = new Map<string, Set<string>>();
+  const allTexts = new Set<string>();
+  for (const row of rows) {
+    allTexts.add(`${row.topic_id ?? row.library_group}:${row.question}`);
+    if (row.topic_id !== null) {
+      const set = topicCounts.get(row.topic_id) ?? new Set<string>();
+      set.add(row.question);
+      topicCounts.set(row.topic_id, set);
+    }
+    if (row.library_group !== null) {
+      const set = libraryCounts.get(row.library_group) ?? new Set<string>();
+      set.add(row.question);
+      libraryCounts.set(row.library_group, set);
+    }
+  }
+
+  const topics = topicsResult.data
+    .map((topic) => ({
+      id: topic.id as number,
+      name: topic.name as string,
+      count: topicCounts.get(topic.id as number)?.size ?? 0,
+    }))
+    .filter((topic) => topic.count > 0);
+  const library = libraryGroups.map(({ group, slug }) => ({
+    group,
+    slug,
+    count: libraryCounts.get(group)?.size ?? 0,
+  }));
+  return { topics, library, totalQuestions: allTexts.size };
+}
+
+async function fetchQuestions(filter: {
+  topicId?: number;
+  libraryGroup?: string;
+  topicOnly?: boolean;
+}): Promise<QuizQuestion[] | null> {
+  const client = await readClient();
+  if (!client) return null;
+  let query = client
+    .from("questions")
+    .select("id, topic_id, library_group, question, options")
+    .order("id")
+    .limit(1000);
+  if (filter.topicId !== undefined) query = query.eq("topic_id", filter.topicId);
+  if (filter.libraryGroup !== undefined) query = query.eq("library_group", filter.libraryGroup);
+  if (filter.topicOnly) query = query.not("topic_id", "is", null);
+  const { data, error } = await query;
+  if (error || !data) return null;
+  const rows = dedupeByText(data as QuestionRow[]);
+  return rows.map((row) => ({ id: row.id, question: row.question, options: toOptions(row.options) }));
+}
+
+export async function loadTopicQuiz(topicId: number): Promise<QuizData | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data: topic } = await client.from("topics").select("id, name").eq("id", topicId).maybeSingle();
+  if (!topic) return null;
+  const questions = await fetchQuestions({ topicId });
+  if (!questions) return null;
+  return { mode: "topic", title: topic.name as string, topicId, libraryGroup: null, questions };
+}
+
+export async function loadLibraryQuiz(group: string): Promise<QuizData | null> {
+  const questions = await fetchQuestions({ libraryGroup: group });
+  if (!questions) return null;
+  return { mode: "library", title: group, topicId: null, libraryGroup: group, questions };
+}
+
+export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {
+  const questions = await fetchQuestions({ topicOnly: true });
+  if (!questions) return null;
+  return {
+    mode: "quick_mix",
+    title: "Quick Mix",
+    topicId: null,
+    libraryGroup: null,
+    questions: shuffled(questions).slice(0, count),
+  };
+}
+
+export async function loadNotebookQuiz(userId: string): Promise<QuizData | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("mistakes")
+    .select("question_id, questions ( id, question, options )")
+    .eq("user_id", userId)
+    .eq("resolved", false)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  if (error || !data) return null;
+  const rows = data
+    .map((row) => firstOf((row as { questions: unknown }).questions))
+    .filter((q): q is Record<string, unknown> => q !== null)
+    .map((q) => q as unknown as QuestionRow);
+  const questions = dedupeByText(rows).map((row) => ({
+    id: row.id,
+    question: row.question,
+    options: toOptions(row.options),
+  }));
+  return { mode: "notebook", title: "Mistake Notebook", topicId: null, libraryGroup: null, questions };
+}
+
+export type NotebookEntry = {
+  questionId: number;
+  status: "wrong" | "skipped";
+  question: string;
+  options: string[];
+  correctIndex: number;
+};
+
+export async function getNotebookEntries(userId: string): Promise<NotebookEntry[] | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("mistakes")
+    .select("status, questions ( id, question, options, correct_index )")
+    .eq("user_id", userId)
+    .eq("resolved", false)
+    .order("updated_at", { ascending: false })
+    .limit(200);
+  if (error || !data) return null;
+  return data
+    .map((row) => {
+      const typed = row as { status: "wrong" | "skipped"; questions: unknown };
+      const question = firstOf(typed.questions) as {
+        id: number;
+        question: string;
+        options: unknown;
+        correct_index: number;
+      } | null;
+      if (!question) return null;
+      return {
+        questionId: question.id,
+        status: typed.status,
+        question: question.question,
+        options: toOptions(question.options),
+        correctIndex: question.correct_index,
+      } satisfies NotebookEntry;
+    })
+    .filter((entry): entry is NotebookEntry => entry !== null);
+}
+
+export async function getCompletedLessonIds(userId: string): Promise<string[] | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("lesson_progress")
+    .select("lesson_id")
+    .eq("user_id", userId)
+    .eq("completed", true);
+  if (error || !data) return null;
+  const valid = new Set(lessonIds);
+  return data
+    .map((row) => (row as { lesson_id: string }).lesson_id)
+    .filter((id) => valid.has(id));
+}
+
+export type RecentAttempt = {
+  id: string;
+  label: string;
+  correct: number;
+  total: number;
+  createdAt: string;
+};
+
+export type DashboardStats = {
+  attempts: number;
+  averagePercent: number | null;
+  lessonsDone: number;
+  openMistakes: number;
+  recent: RecentAttempt[];
+};
+
+export async function getDashboardStats(userId: string): Promise<DashboardStats | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const [attemptsResult, lessonsResult, mistakesResult, topicsResult] = await Promise.all([
+    client
+      .from("quiz_attempts")
+      .select("id, topic_id, library_group, mode, total_questions, correct_count, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    client.from("lesson_progress").select("lesson_id").eq("user_id", userId).eq("completed", true),
+    client.from("mistakes").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("resolved", false),
+    client.from("topics").select("id, name"),
+  ]);
+  if (attemptsResult.error || !attemptsResult.data) return null;
+
+  const attempts = attemptsResult.data as {
+    id: string;
+    topic_id: number | null;
+    library_group: string | null;
+    mode: string;
+    total_questions: number;
+    correct_count: number;
+    created_at: string;
+  }[];
+  const topicNames = new Map(
+    ((topicsResult.data ?? []) as { id: number; name: string }[]).map((t) => [t.id, t.name]),
+  );
+  const averagePercent = attempts.length
+    ? Math.round(
+        (attempts.reduce((sum, a) => sum + a.correct_count / Math.max(a.total_questions, 1), 0) /
+          attempts.length) *
+          100,
+      )
+    : null;
+  const labelFor = (a: (typeof attempts)[number]) =>
+    a.mode === "quick_mix"
+      ? "Quick Mix"
+      : a.library_group ?? (a.topic_id !== null ? topicNames.get(a.topic_id) ?? "Topic quiz" : "Topic quiz");
+  return {
+    attempts: attempts.length,
+    averagePercent,
+    lessonsDone: lessonsResult.data?.length ?? 0,
+    openMistakes: mistakesResult.count ?? 0,
+    recent: attempts.slice(0, 5).map((a) => ({
+      id: a.id,
+      label: labelFor(a),
+      correct: a.correct_count,
+      total: a.total_questions,
+      createdAt: a.created_at,
+    })),
+  };
+}
+
+export async function getCurrentUser(): Promise<{ id: string; email: string } | null> {
+  const client = await createAuthClient({ readOnly: true });
+  if (!client) return null;
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user?.email || !user.email_confirmed_at) return null;
+  return { id: user.id, email: user.email };
+}

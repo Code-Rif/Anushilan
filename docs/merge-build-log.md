@@ -1,0 +1,57 @@
+# Merge build log — v1 features into v2
+
+Rif's decision (2026-12-03): Anushilon becomes ONE project — this Next.js +
+Supabase app. The static v1 site stays live as the demo/backup and receives
+no further development. This log records the port of v1's features.
+
+## Done (2026-12-03, Rumi)
+
+- **Practice index** (`/practice`): every topic in the database with its
+  question count, the MCQ library (Video 1 / Video 2), and Quick Mix.
+- **Quiz engine** (`/quiz/topic/[id]`, `/quiz/library/[group]`,
+  `/quiz/quick`, `/quiz/notebook`): one question at a time, skip support,
+  elapsed timer, server-side grading (answers are never sent to the browser
+  before submission), and a full review with correct answers + explanations.
+- **Attempts saved** for signed-in students: `quiz_attempts` +
+  `attempt_answers` rows per finished quiz. Guests can practise; their
+  results are shown but not saved (the result screen says so).
+- **Mistake Notebook** (`/notebook`): wrong and skipped questions are
+  upserted into `mistakes` on every submission; answering a question
+  correctly anywhere resolves it. Notebook practice mode replays open
+  mistakes and only updates the notebook (no attempt row).
+- **Lessons** (`/lessons`): the 25 v1 Bank lesson cards in 5 modules with
+  per-user completion stored in `lesson_progress` (same lesson ids as v1),
+  and a "take this topic's quiz" link where a matching topic exists.
+- **Dashboard** now shows real data: quizzes taken, average score, lessons
+  completed (x / 25), open notebook items, and the 5 most recent attempts.
+- **Access rules**: `/notebook` and `/quiz/notebook` were added to the
+  proxy matcher, so signed-out visitors are redirected to `/login`
+  server-side like the dashboard.
+- `supabase/schema.sql` added (copy of the applied schema) so the database
+  layout is version-controlled with the app.
+
+## Verified
+
+- `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, `npm run build`
+  all pass (15 routes).
+- Production server smoke-tested against the live database: /practice
+  lists topics; Percentage quiz carries 5 questions; Video 1 library quiz
+  carries 78 unique questions; Quick Mix carries 20; /notebook redirects
+  signed-out visitors to /login.
+
+## Known data issue (needs one SQL run by Rif)
+
+seed.sql was run twice, so the questions table holds 909 rows (everything
+duplicated). The app dedupes by question text at read time, so students
+never see duplicates, but the database should still be cleaned:
+run `cleanup-dedupe.sql`, then `seed-sondhi-part2.sql` (adds the 28
+সন্ধি Part 2 questions that never landed; Part 1's 5 are already in).
+Both files live with the migration working files (ask Rumi for them).
+
+## Not yet done
+
+- Deploy v2 (Vercel) and point Supabase Auth Site URL at the deployment.
+- A signed-in end-to-end test (signup email → quiz → notebook) on the
+  deployed URL; locally this needs Rif's own browser + inbox.
+- BCS lesson page from v1 (the v2 lessons screen covers the Bank course;
+  BCS had a single introductory lesson in v1).

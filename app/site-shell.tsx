@@ -51,7 +51,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const t = studentText[language];
   const home = homeText[language];
   const title = path === "/login" ? t.login : path === "/register" ? t.register :
-    path === "/dashboard" ? t.dashboard : home.title;
+    path === "/dashboard" ? t.dashboard : path === "/practice" ? t.practiceNav :
+    path === "/lessons" ? t.lessonsNav : path === "/notebook" ? t.notebookNav :
+    path.startsWith("/quiz") ? t.practiceNav : home.title;
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -64,6 +66,9 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         <Link href="/" className="wordmark"><BookMark />{home.brand}</Link>
         <nav className="site-nav" aria-label={language === "bn" ? "প্রধান মেনু" : "Main menu"}>
           <Link href="/#sample">{t.practice}</Link>
+          <Link href="/practice" prefetch={false} aria-current={path === "/practice" ? "page" : undefined}>{t.practiceNav}</Link>
+          <Link href="/lessons" prefetch={false} aria-current={path === "/lessons" ? "page" : undefined}>{t.lessonsNav}</Link>
+          <Link href="/notebook" prefetch={false} aria-current={path === "/notebook" ? "page" : undefined}>{t.notebookNav}</Link>
           <Link href="/dashboard" prefetch={false} aria-current={path === "/dashboard" ? "page" : undefined}>{t.dashboard}</Link>
         </nav>
         <div className="masthead-actions">

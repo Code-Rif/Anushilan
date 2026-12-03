@@ -25,4 +25,4 @@ npm run build
 
 ## Student journey
 
-Open the sample question or register with an email and password. The confirmation link establishes a cookie session and opens the dashboard. After logging out, the same student can log back in with their password. Exam attempts and completed lessons have empty states until those activities are available.
+Open the sample question or register with an email and password. The confirmation link establishes a cookie session and opens the dashboard. After logging out, the same student can log back in with their password. Students can practise topic quizzes, the MCQ library and a Quick Mix from /practice; signed-in students get saved attempts, a Mistake Notebook (/notebook) for wrong or skipped questions, and lesson progress (/lessons) — all reflected on the dashboard. See docs/merge-build-log.md for the feature-port status.
