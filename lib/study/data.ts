@@ -6,10 +6,11 @@ import { lessonIds } from "./lessons";
 // lessons, dashboard). All access goes through the server Supabase client;
 // questions/topics are public-read under RLS, user data is owner-only.
 //
-// NOTE on duplicates: seed.sql was accidentally run twice against the
-// production database, so until cleanup-dedupe.sql is run every question
-// exists twice. Reads therefore dedupe by question text inside each set —
-// a no-op once the database is cleaned.
+// NOTE on duplicates: the database itself is deduped (cleanup-dedupe.sql,
+// Dec 2026), but the library groups re-present the same questions grouped
+// by lecture, and a few texts legitimately appear under two topics. Reads
+// therefore dedupe by question text inside each set, and headline totals
+// dedupe across the whole bank — a question is never counted twice.
 
 export type QuizMode = "topic" | "library" | "quick_mix" | "notebook";
 
@@ -85,10 +86,17 @@ async function readClient() {
   return createAuthClient({ readOnly: true });
 }
 
+// The BCS Bangla set: topics whose names are in Bangla script, plus the one
+// Latin-named Bangla lecture ("Lecture 2").
+function isBanglaTopicName(name: string) {
+  return /[\u0980-\u09FF]/.test(name) || name === "Lecture 2";
+}
+
 export async function getPracticeIndex(): Promise<{
   topics: TopicSummary[];
   library: LibrarySummary[];
   totalQuestions: number;
+  banglaQuestions: number;
 } | null> {
   const client = await readClient();
   if (!client) return null;
@@ -98,16 +106,26 @@ export async function getPracticeIndex(): Promise<{
   ]);
   if (topicsResult.error || questionsResult.error || !topicsResult.data) return null;
 
+  const banglaTopicIds = new Set(
+    topicsResult.data
+      .filter((topic) => isBanglaTopicName(topic.name as string))
+      .map((topic) => topic.id as number),
+  );
   const rows = (questionsResult.data ?? []) as QuestionRow[];
   const topicCounts = new Map<number, Set<string>>();
   const libraryCounts = new Map<string, Set<string>>();
+  // Distinct question texts across the WHOLE bank. The library groups are
+  // re-groupings of topic questions by lecture, so keying this set by
+  // section (the old bug) double-counted all 98 library questions.
   const allTexts = new Set<string>();
+  const banglaTexts = new Set<string>();
   for (const row of rows) {
-    allTexts.add(`${row.topic_id ?? row.library_group}:${row.question}`);
+    allTexts.add(row.question);
     if (row.topic_id !== null) {
       const set = topicCounts.get(row.topic_id) ?? new Set<string>();
       set.add(row.question);
       topicCounts.set(row.topic_id, set);
+      if (banglaTopicIds.has(row.topic_id)) banglaTexts.add(row.question);
     }
     if (row.library_group !== null) {
       const set = libraryCounts.get(row.library_group) ?? new Set<string>();
@@ -128,7 +146,12 @@ export async function getPracticeIndex(): Promise<{
     slug,
     count: libraryCounts.get(group)?.size ?? 0,
   }));
-  return { topics, library, totalQuestions: allTexts.size };
+  return {
+    topics,
+    library,
+    totalQuestions: allTexts.size,
+    banglaQuestions: banglaTexts.size,
+  };
 }
 
 async function fetchQuestions(filter: {

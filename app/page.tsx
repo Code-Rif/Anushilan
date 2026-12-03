@@ -23,7 +23,7 @@ async function HomeData() {
       totalQuestions={index.totalQuestions}
       topicCount={index.topics.length}
       bcsTopicCount={bangla.length}
-      bcsQuestions={bangla.reduce((sum, topic) => sum + topic.count, 0)}
+      bcsQuestions={index.banglaQuestions}
       libraryQuestions={index.library.reduce((sum, group) => sum + group.count, 0)}
     />
   );

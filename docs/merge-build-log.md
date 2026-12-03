@@ -89,3 +89,11 @@ quiz. Verified locally: /lessons renders 9 embeds.
   student-stories band after the course cards. Stories quotes are SAMPLE text,
   visibly flagged (নমুনা লেখা) in both languages until real student stories
   replace them — copy lives in app/home-text.ts (slides/stories arrays).
+
+## 2026-12-04 — Truth fix: question totals no longer double-count the library
+- External review (Claude, via Rif) flagged that the headline 478 counted the
+  98 library questions twice: every library text also exists as a topic
+  question. Verified against the live DB: 484 rows = 379 distinct questions.
+- Root cause: getPracticeIndex keyed its "all texts" set by section+text.
+  Fixed to key by text alone; the BCS card now uses a distinct banglaQuestions
+  count computed the same way. Live stats strip: 478 -> 379.
