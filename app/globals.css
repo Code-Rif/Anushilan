@@ -81,6 +81,22 @@ html:lang(en) .book-face b { font-size: 1.42rem; letter-spacing: -.05em; }
   background: linear-gradient(90deg,#a66a2d 20%,#d8a44d 22% 65%,#bf8534 70%); border-top: 13px solid #854c42; box-shadow: 3px 3px 3px #36433638; }
 .pencil::after { content: ""; position: absolute; top: 100%; border-inline: 4.5px solid transparent; border-top: 15px solid #685035; }
 .sample-card { margin-top: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); scroll-margin-top: 18px; }
+.home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+.home-stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.home-stat b { display: block; font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.home-stat span { color: var(--muted); font-size: .92rem; }
+.paths { margin-top: 46px; }
+.paths h2 { font-size: clamp(1.55rem, 3vw, 1.9rem); font-weight: 800; }
+.paths-intro { color: var(--muted); margin-top: 8px; }
+.paths-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 22px; }
+.path-card { display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
+.path-card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(21, 62, 52, .16); }
+.path-banner { width: 100%; height: 210px; object-fit: cover; display: block; }
+.path-body { padding: 22px 24px 24px; }
+.path-cat { font-size: .78rem; font-weight: 750; letter-spacing: .08em; color: #b66c21; }
+.path-body h3 { font-size: 1.35rem; font-weight: 780; margin-top: 6px; }
+.path-body p { color: var(--muted); margin-top: 8px; line-height: 1.7; }
+.path-foot { display: flex; gap: 22px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e4e6da; font-size: .9rem; font-weight: 600; }
 .sample-heading { display: flex; align-items: center; gap: 14px; padding: 21px 30px; border-bottom: 1px solid var(--line); }
 .subject-sign { width: 45px; height: 45px; display: grid; place-items: center; font-family: Georgia, serif; font-size: 1.65rem; color: #82592a; border: 1px solid #dfd2ad; border-radius: 7px; background: #f6efd7; }
 h2 { font-size: 1.25rem; font-weight: 660; line-height: 1.5; }
@@ -135,6 +151,7 @@ h2 { font-size: 1.25rem; font-weight: 660; line-height: 1.5; }
   .workbook { transform: rotate(-11deg) scale(.61); }.cover-sheet { transform: translate(14px,6px) rotate(7deg) scale(.61); }
   .workbook, .cover-sheet { margin-block: -45px; }.pencil { height: 112px; left: calc(50% + 83px); top: 22%; width: 7px; }
   .sample-card { margin-top: 16px; }.sample-heading { padding: 15px 18px; }.sample-body { padding: 16px 18px 0; }
+  .home-stats { grid-template-columns: repeat(2, 1fr); margin-top: 16px; }.paths { margin-top: 32px; }.paths-grid { grid-template-columns: 1fr; }
   .answer-options { grid-template-columns: repeat(2,1fr); }.dashboard-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 365px) {

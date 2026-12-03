@@ -74,3 +74,11 @@ Added lib/study/videos.ts with the same 9 YouTube lectures in order
 (শব্দের শ্রেণিবিভাগ → পদ প্রকরণ) and a ভিডিও পাঠ section at the foot of
 /lessons; videos with a matching DB topic link straight to that topic's
 quiz. Verified locally: /lessons renders 9 embeds.
+
+## 2026-12-03 — Homepage visual pass (stats + course cards)
+- Homepage: hero unchanged; below it a live stats strip (total questions, topics,
+  25 lessons, 9 videos — all computed from the database/content, no hard-coded
+  counts) and two course cards (BCS -> /practice, Bank -> /lessons) using the v1
+  photos in public/images/. Sample question section moved below the cards.
+- Images uploaded by Rif via GitHub web UI (bcs-course.webp, bank-course.webp,
+  study-hero.webp). Rumi removed two accidentally uploaded screenshots.

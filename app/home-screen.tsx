@@ -6,7 +6,7 @@ import { BookMark, useCopy } from "./site-shell";
 import DiscountExplorer from "./discount-explorer";
 import "./study.css";
 
-export default function HomeScreen() {
+export default function HomeScreen({ children }: { children?: React.ReactNode }) {
   const { language, home, t } = useCopy();
   const [choice, setChoice] = useState<number>();
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
@@ -34,6 +34,7 @@ export default function HomeScreen() {
           <span className="open-book-arrow" aria-hidden="true">↓</span>
         </a>
       </section>
+      {children}
       <section className="sample-card" id="sample" aria-labelledby="sample-heading" tabIndex={-1}>
         <div className="sample-heading">
           <div className="subject-sign" aria-hidden="true">%</div>
