@@ -55,3 +55,14 @@ Both files live with the migration working files (ask Rumi for them).
   deployed URL; locally this needs Rif's own browser + inbox.
 - BCS lesson page from v1 (the v2 lessons screen covers the Bank course;
   BCS had a single introductory lesson in v1).
+
+## 2026-12-03 — Session-aware header fix
+
+Rif's live signup test worked (account, saved attempt and 22 notebook
+mistakes all landed), but the header always showed লগইন, so being signed in
+looked like being logged out. Fix:
+- New read-only `GET /auth/me` probe returning the confirmed user's email.
+- SiteShell asks /auth/me on navigation: signed-in users get a লগআউট button
+  in the header; guests keep the লগইন link.
+- /login and /register now redirect confirmed users to /dashboard.
+Verified: lint + tsc + build pass; local smoke test /auth/me → null as guest.

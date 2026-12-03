@@ -43,6 +43,7 @@ button, summary { cursor: pointer; }
 .language-picker button { min-height: 34px; padding: 3px 10px; font-size: .82rem; font-weight: 620; border-radius: 3px; }
 .language-picker button[aria-pressed=true] { color: white; background: var(--ink); }
 .top-login, .text-link { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; }
+button.top-login { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
 .top-login span, .button span, .text-link span { font-family: Arial, sans-serif; }
 .home-main { padding-block: 34px 64px; }
 .hero { display: grid; grid-template-columns: 1.12fr 1fr; min-height: 370px; border: 1px solid #c7c9ba; border-radius: 12px; overflow: hidden; background: #f4f0df; }

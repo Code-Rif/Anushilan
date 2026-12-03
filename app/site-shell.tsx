@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { createContext, useActionState, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { logout } from "./auth/actions";
 import { homeText } from "./home-text";
 import { studentText } from "./student-text";
 
@@ -45,9 +46,30 @@ export function BookMark() {
   return <span className="book-mark" aria-hidden="true"><i /><i /></span>;
 }
 
+// Session state for the header. The server is the only session holder, so the
+// shell asks /auth/me who is signed in; the answer is cached across client
+// navigations and re-checked whenever the path changes (login/logout move
+// the path, so the header follows).
+let cachedAuthEmail: string | null | undefined;
+
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const language = useSyncExternalStore(subscribe, readLanguage, () => "bn" as const);
   const path = usePathname();
+  const [authEmail, setAuthEmail] = useState<string | null | undefined>(cachedAuthEmail);
+  const [, logoutAction] = useActionState(logout, undefined);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/auth/me", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { email?: string | null }) => {
+        if (!live) return;
+        cachedAuthEmail = data.email ?? null;
+        setAuthEmail(cachedAuthEmail);
+      })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [path]);
   const t = studentText[language];
   const home = homeText[language];
   const title = path === "/login" ? t.login : path === "/register" ? t.register :
@@ -78,9 +100,15 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
                 onClick={() => changeLanguage(option)}>{option === "bn" ? "বাংলা" : "English"}</button>
             ))}
           </div>
-          {path !== "/dashboard" && <Link href={path === "/login" ? "/register" : "/login"} className="top-login">
-            {path === "/login" ? t.register : t.login}<span aria-hidden="true">↗</span>
-          </Link>}
+          {authEmail ? (
+            <form action={logoutAction}>
+              <button type="submit" className="top-login">{t.logout}</button>
+            </form>
+          ) : path !== "/dashboard" && (
+            <Link href={path === "/login" ? "/register" : "/login"} className="top-login">
+              {path === "/login" ? t.register : t.login}<span aria-hidden="true">↗</span>
+            </Link>
+          )}
         </div>
       </div></header>
       {children}
