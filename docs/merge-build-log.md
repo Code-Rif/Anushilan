@@ -82,3 +82,10 @@ quiz. Verified locally: /lessons renders 9 embeds.
   photos in public/images/. Sample question section moved below the cards.
 - Images uploaded by Rif via GitHub web UI (bcs-course.webp, bank-course.webp,
   study-hero.webp). Rumi removed two accidentally uploaded screenshots.
+
+## 2026-12-03 — Homepage visual pass 2 (showcase carousel + stories)
+- Rif approved mockup v2 ("Add both sections"): auto-rotating photo showcase
+  (study-hero / bcs-course / bank-course, arrows + dots) under the hero, and a
+  student-stories band after the course cards. Stories quotes are SAMPLE text,
+  visibly flagged (নমুনা লেখা) in both languages until real student stories
+  replace them — copy lives in app/home-text.ts (slides/stories arrays).

@@ -1,9 +1,137 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { lessons } from "@/lib/study/lessons";
 import { lessonVideos } from "@/lib/study/videos";
 import { useCopy } from "./site-shell";
+
+const SHOWCASE_IMAGES = [
+  "/images/study-hero.webp",
+  "/images/bcs-course.webp",
+  "/images/bank-course.webp",
+];
+const STORY_IMAGES = [
+  "/images/bcs-course.webp",
+  "/images/bank-course.webp",
+  "/images/study-hero.webp",
+  "/images/bcs-course.webp",
+];
+
+// Auto-rotating photo showcase under the hero (v1 photos, v2 colours).
+function Showcase() {
+  const { home } = useCopy();
+  const [index, setIndex] = useState(0);
+  const count = home.slides.length;
+  useEffect(() => {
+    const timer = setInterval(
+      () => setIndex((current) => (current + 1) % count),
+      4500,
+    );
+    return () => clearInterval(timer);
+  }, [count]);
+  const go = (next: number) => setIndex(((next % count) + count) % count);
+
+  return (
+    <div className="showcase">
+      <div
+        className="showcase-track"
+        style={{ transform: `translateX(-${index * 100}%)` }}
+      >
+        {home.slides.map((slide, i) => (
+          <div key={slide.tag} className="slide">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={SHOWCASE_IMAGES[i]} alt="" width={1200} height={675} />
+            <div className="slide-cap">
+              <small>{slide.tag}</small>
+              <strong>{slide.caption}</strong>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="sc-arrow sc-prev"
+        aria-label="Previous"
+        onClick={() => go(index - 1)}
+      >
+        &#8249;
+      </button>
+      <button
+        type="button"
+        className="sc-arrow sc-next"
+        aria-label="Next"
+        onClick={() => go(index + 1)}
+      >
+        &#8250;
+      </button>
+      <div className="sc-dots">
+        {home.slides.map((slide, i) => (
+          <button
+            key={slide.tag}
+            type="button"
+            aria-label={slide.tag}
+            className={i === index ? "on" : undefined}
+            onClick={() => go(i)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Student-stories band. The quotes are clearly-marked SAMPLE text until real
+// student stories replace them (edit app/home-text.ts, both languages).
+function Stories() {
+  const { home } = useCopy();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const move = (delta: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const visible = window.innerWidth <= 760 ? 1 : 3;
+    const max = Math.max(0, home.stories.length - visible);
+    const next = Math.max(0, Math.min(max, index + delta));
+    setIndex(next);
+    const card = track.children[0] as HTMLElement | undefined;
+    if (card) {
+      track.style.transform = `translateX(-${next * (card.offsetWidth + 18)}px)`;
+    }
+  };
+
+  return (
+    <section className="stories">
+      <h2>
+        {home.storiesTitle} <span className="sample-flag">{home.sampleFlag}</span>
+      </h2>
+      <p className="stories-sub">{home.storiesIntro}</p>
+      <div className="story-track" ref={trackRef}>
+        {home.stories.map((story, i) => (
+          <article key={i} className="story">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={STORY_IMAGES[i]} alt="" width={640} height={360} loading="lazy" />
+            <div className="story-q">&ldquo;</div>
+            <p>
+              {story.quote} <i>{home.sampleNote}</i>
+            </p>
+            <div className="story-who">
+              {story.name}
+              <span>{story.role}</span>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="story-nav">
+        <button type="button" aria-label="Previous" onClick={() => move(-1)}>
+          &#8249;
+        </button>
+        <button type="button" aria-label="Next" onClick={() => move(1)}>
+          &#8250;
+        </button>
+      </div>
+    </section>
+  );
+}
 
 export type HomeCounts = {
   totalQuestions: number;
@@ -34,6 +162,7 @@ export default function HomeSections({
 
   return (
     <>
+      <Showcase />
       <section className="home-stats" aria-label={home.coursesTitle}>
         {stats.map(([value, label]) => (
           <div key={label} className="home-stat">
@@ -100,6 +229,7 @@ export default function HomeSections({
           </Link>
         </div>
       </section>
+      <Stories />
     </>
   );
 }

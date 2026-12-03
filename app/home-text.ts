@@ -16,6 +16,21 @@ export const homeText = {
     bankCat: "ব্যাংক চাকরি", bankTitle: "Bank Job Preparation",
     bankDesc: "গাণিতিক যুক্তি, রিজনিং, কম্পিউটার জ্ঞান আর ব্যাংকিং সচেতনতা — পাঠে সাজানো সম্পূর্ণ প্রস্তুতি।",
     topicsWord: "টি বিষয়", questionsWord: "টি প্রশ্ন", lessonsWord: "টি পাঠ", libraryWord: "টি লাইব্রেরি প্রশ্ন",
+    slides: [
+      { tag: "অনুশীলন", caption: "প্রতিদিন একটু এগিয়ে।" },
+      { tag: "BCS প্রস্তুতি", caption: "বাংলা ব্যাকরণের সব বিষয়, কুইজসহ" },
+      { tag: "ব্যাংক প্রস্তুতি", caption: "পাঠে সাজানো সম্পূর্ণ কোর্স" },
+    ],
+    storiesTitle: "শিক্ষার্থীদের মুখে অনুশীলন-এর গল্প",
+    storiesIntro: "আসল শিক্ষার্থীদের গল্প এলে এই লেখাগুলো বদলে যাবে — কাঠামোটা এখন থেকে তৈরি।",
+    sampleFlag: "নমুনা লেখা",
+    sampleNote: "(নমুনা মন্তব্য)",
+    stories: [
+      { quote: "বাংলা ব্যাকরণের ক্লাসগুলো এককথায় অসাধারণ — কঠিন বিষয়গুলো এত সহজভাবে বুঝিয়েছেন যে সন্ধি আর সমাস এখন পানির মতো।", name: "শিক্ষার্থীর নাম", role: "BCS প্রার্থী" },
+      { quote: "ভুলের খাতাটা আমার সবচেয়ে প্রিয় ফিচার — যেখানে ভুল করি, সেখানেই আবার অনুশীলন। নম্বর বাড়ছে প্রতি সপ্তাহে।", name: "শিক্ষার্থীর নাম", role: "ব্যাংক চাকরি প্রার্থী" },
+      { quote: "প্রতিদিনের ছোট ছোট কুইজে প্রস্তুতিটা অভ্যাসে পরিণত হয়েছে। ড্যাশবোর্ডে অগ্রগতি দেখতে পাওয়াটা আলাদা অনুপ্রেরণা।", name: "শিক্ষার্থীর নাম", role: "নিয়মিত শিক্ষার্থী" },
+      { quote: "ভিডিও লেকচার দেখে তারপর কুইজ — এই ধারাবাহিকতাটাই আমার পড়াটাকে গুছিয়ে দিয়েছে।", name: "শিক্ষার্থীর নাম", role: "BCS প্রার্থী" },
+    ],
   },
   en: {
     brand: "Anushilan",
@@ -34,5 +49,20 @@ export const homeText = {
     bankCat: "Bank Jobs", bankTitle: "Bank Job Preparation",
     bankDesc: "Quantitative aptitude, reasoning, computer knowledge and banking awareness — a complete preparation in lessons.",
     topicsWord: " topics", questionsWord: " questions", lessonsWord: " lessons", libraryWord: " library questions",
+    slides: [
+      { tag: "Anushilan", caption: "A little further, every day." },
+      { tag: "BCS Preparation", caption: "Every Bangla grammar topic, with quizzes" },
+      { tag: "Bank Preparation", caption: "A complete course arranged in lessons" },
+    ],
+    storiesTitle: "Anushilan, in our students' words",
+    storiesIntro: "These texts will be replaced as real student stories come in — the layout is ready from now.",
+    sampleFlag: "Sample text",
+    sampleNote: "(sample comment)",
+    stories: [
+      { quote: "The Bangla grammar classes are simply outstanding — difficult topics explained so simply that sondhi and samas feel easy now.", name: "Student name", role: "BCS candidate" },
+      { quote: "The mistake notebook is my favourite feature — I practise again exactly where I went wrong. My scores rise every week.", name: "Student name", role: "Bank job candidate" },
+      { quote: "Small daily quizzes have turned preparation into a habit. Watching my progress on the dashboard is its own motivation.", name: "Student name", role: "Regular student" },
+      { quote: "Video lecture first, then the quiz — that sequence has organised my whole study routine.", name: "Student name", role: "BCS candidate" },
+    ],
   },
 } as const;
