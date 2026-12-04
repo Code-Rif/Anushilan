@@ -169,3 +169,20 @@ export async function toggleLesson(
     .eq("lesson_id", lessonId);
   return { ok: !error, signedIn: true };
 }
+
+export async function enrollCourse(slug: string): Promise<{ ok: boolean }> {
+  const { COURSES } = await import("./courses");
+  if (!COURSES.some((c) => c.slug === slug)) return { ok: false };
+  const client = await createAuthClient();
+  if (!client) return { ok: false };
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) return { ok: false };
+  const { error } = await client
+    .from("enrollments")
+    .insert({ user_id: user.id, course_slug: slug });
+  // 23505 = already enrolled — that is success for this action.
+  if (error && error.code !== "23505") return { ok: false };
+  return { ok: true };
+}

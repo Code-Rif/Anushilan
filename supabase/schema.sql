@@ -288,3 +288,24 @@ create policy mistakes_own on public.mistakes
 drop policy if exists lesson_progress_own on public.lesson_progress;
 create policy lesson_progress_own on public.lesson_progress
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ----------------------------------------------------------------------------
+-- enrollments — which courses a student has joined (/courses)
+-- ----------------------------------------------------------------------------
+create table if not exists public.enrollments (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references public.profiles (id) on delete cascade,
+  course_slug text not null,
+  created_at  timestamptz not null default now(),
+  unique (user_id, course_slug)
+);
+
+create index if not exists enrollments_user_idx
+  on public.enrollments (user_id, created_at desc);
+
+alter table public.enrollments enable row level security;
+
+-- enrollments: strictly your own rows.
+drop policy if exists enrollments_own on public.enrollments;
+create policy enrollments_own on public.enrollments
+  for all using (user_id = auth.uid()) with check (user_id = auth.uid());

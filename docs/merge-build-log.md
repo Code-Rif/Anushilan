@@ -118,3 +118,11 @@ quiz. Verified locally: /lessons renders 9 embeds.
   links, copyright). Study-area cards gained hover lift + glow (study.css).
 - Verified: lint + tsc + production build pass; local prod smoke test 200 on
   /, /practice, /lessons, /login with all new sections present.
+
+## 2026-12-04 — Course layer (Rif approved the mockup v4, then "Build the course sections now")
+
+- **Courses in code** (`lib/study/courses.ts`): 3 real courses only (Rif removed the Primary/NTRCA coming-soon cards) — ব্যাংক জব কমপ্লিট কোর্স, BCS বাংলা ব্যাকরণ ফাউন্ডেশন, ফ্রি স্টার্টার কোর্স (ধ্বনি + সন্ধি). Syllabus follows the P2A Bangla grammar lecture serial (13 lectures) from Rif's screenshots; lectures without a quiz topic yet show পাঠ + ভিডিও only.
+- **≤25 rule (Rif, 2026-12-04)**: no quiz set over 25 questions. `SET_SIZE` in data.ts; topic/library loaders accept a slice; /quiz/topic/[id]?set=N and ?offset=&limit= (সমাস halves 14+14), /quiz/library/[group]?set=N; /practice cards link set 1 + অংশ chips for topics over 25.
+- **Pages**: /courses catalogue (filter chips, contents bullets, enrolled progress) + /courses/[slug] detail (hero, যা যা শিখবে, serial syllabus accordion with per-set ✓ from the user's attempt_answers, includes sidebar, services grid). Nav gains কোর্সসমূহ; dashboard gains আমার কোর্স with progress.
+- **Enrollments**: new `enrollments` table (schema.sql + dynamic-v2/add-enrollments.sql for Rif to run in the SQL Editor). Reads degrade gracefully until the table exists; enrolling is a server action, duplicates count as success.
+- Verified: typegen + tsc + production build pass (18 routes); local prod server — /courses + all 3 detail pages 200 with the real set map (বাক্য 4 sets, সন্ধি topics 2+1+2 sets, library 4+1 sets); /quiz/topic/1?set=2 serves exactly 25 questions vs 78 unsliced.

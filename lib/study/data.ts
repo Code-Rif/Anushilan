@@ -175,20 +175,107 @@ async function fetchQuestions(filter: {
   return rows.map((row) => ({ id: row.id, question: row.question, options: toOptions(row.options) }));
 }
 
-export async function loadTopicQuiz(topicId: number): Promise<QuizData | null> {
+// Rif's rule (2026-12-04): no quiz set may contain more than 25 questions.
+// Bigger topics and library groups are served in sets of at most SET_SIZE.
+export const SET_SIZE = 25;
+
+export type QuizSlice = { offset: number; limit: number; suffix: string };
+
+export async function loadTopicQuiz(topicId: number, slice?: QuizSlice): Promise<QuizData | null> {
   const client = await readClient();
   if (!client) return null;
   const { data: topic } = await client.from("topics").select("id, name").eq("id", topicId).maybeSingle();
   if (!topic) return null;
-  const questions = await fetchQuestions({ topicId });
-  if (!questions) return null;
-  return { mode: "topic", title: topic.name as string, topicId, libraryGroup: null, questions };
+  const all = await fetchQuestions({ topicId });
+  if (!all) return null;
+  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (questions.length === 0) return null;
+  return {
+    mode: "topic",
+    title: (topic.name as string) + (slice ? slice.suffix : ""),
+    topicId,
+    libraryGroup: null,
+    questions,
+  };
 }
 
-export async function loadLibraryQuiz(group: string): Promise<QuizData | null> {
+export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise<QuizData | null> {
+  const all = await fetchQuestions({ libraryGroup: group });
+  if (!all) return null;
+  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (questions.length === 0) return null;
+  return { mode: "library", title: group + (slice ? slice.suffix : ""), topicId: null, libraryGroup: group, questions };
+}
+
+// The ≤25 sets of a topic: question ids per set, in serving order.
+export async function getTopicSets(
+  topicId: number,
+): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
+  const questions = await fetchQuestions({ topicId });
+  if (!questions) return null;
+  const sets: { offset: number; ids: number[] }[] = [];
+  for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
+    sets.push({ offset, ids: questions.slice(offset, offset + SET_SIZE).map((q) => q.id) });
+  }
+  return { sets };
+}
+
+export async function getLibrarySets(
+  group: string,
+): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
   const questions = await fetchQuestions({ libraryGroup: group });
   if (!questions) return null;
-  return { mode: "library", title: group, topicId: null, libraryGroup: group, questions };
+  const sets: { offset: number; ids: number[] }[] = [];
+  for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
+    sets.push({ offset, ids: questions.slice(offset, offset + SET_SIZE).map((q) => q.id) });
+  }
+  return { sets };
+}
+
+// Question ids from a contiguous range of a topic (for lectures that take
+// half a topic, e.g. সমাস split across two lectures).
+export async function getTopicRangeIds(
+  topicId: number,
+  offset: number,
+  limit: number,
+): Promise<number[] | null> {
+  const questions = await fetchQuestions({ topicId });
+  if (!questions) return null;
+  return questions.slice(offset, offset + limit).map((q) => q.id);
+}
+
+export async function getTopicQuestionCount(topicId: number): Promise<number | null> {
+  const questions = await fetchQuestions({ topicId });
+  return questions ? questions.length : null;
+}
+
+// Every question the user has answered in a saved attempt (any mode).
+// Used to mark course sets as done — a set counts as done when at least
+// one of its questions appears in the user's attempt history.
+export async function getAttemptedQuestionIds(userId: string): Promise<Set<number> | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("attempt_answers")
+    .select("question_id, quiz_attempts!inner(user_id)")
+    .eq("quiz_attempts.user_id", userId)
+    .limit(10000);
+  if (error || !data) return null;
+  return new Set(data.map((row) => (row as { question_id: number }).question_id));
+}
+
+// Course slugs the user is enrolled in. Returns null when the enrollments
+// table cannot be read (e.g. the SQL has not been run yet).
+export async function getEnrollments(userId: string): Promise<string[] | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data, error } = await client
+    .from("enrollments")
+    .select("course_slug")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+  if (error || !data) return null;
+  return data.map((row) => (row as { course_slug: string }).course_slug);
 }
 
 export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {

@@ -22,17 +22,32 @@ export default function PracticeScreen({
       <section aria-labelledby="topics-heading">
         <h2 id="topics-heading">{t.topicsHeading}</h2>
         <div className="practice-grid">
-          {topics.map((topic) => (
-            <article key={topic.id} className="practice-card">
-              <h3>{topic.name}</h3>
-              <p>
-                {format.format(topic.count)} {t.questionsWord}
-              </p>
-              <Link className="text-link" href={`/quiz/topic/${topic.id}`}>
-                {t.startQuiz} <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-          ))}
+          {topics.map((topic) => {
+            const sets = Math.max(1, Math.ceil(topic.count / 25));
+            return (
+              <article key={topic.id} className="practice-card">
+                <h3>{topic.name}</h3>
+                <p>
+                  {format.format(topic.count)} {t.questionsWord}
+                </p>
+                <Link
+                  className="text-link"
+                  href={sets > 1 ? `/quiz/topic/${topic.id}?set=1` : `/quiz/topic/${topic.id}`}
+                >
+                  {t.startQuiz} <span aria-hidden="true">→</span>
+                </Link>
+                {sets > 1 && (
+                  <span className="set-links">
+                    {Array.from({ length: sets }, (_, i) => (
+                      <Link key={i} href={`/quiz/topic/${topic.id}?set=${i + 1}`}>
+                        {t.setWord} {format.format(i + 1)}
+                      </Link>
+                    ))}
+                  </span>
+                )}
+              </article>
+            );
+          })}
           <article className="practice-card is-featured">
             <h3>{t.quickMixTitle}</h3>
             <p>{t.quickMixDesc}</p>
@@ -46,17 +61,32 @@ export default function PracticeScreen({
       <section aria-labelledby="library-heading">
         <h2 id="library-heading">{t.libraryHeading}</h2>
         <div className="practice-grid">
-          {library.map((entry) => (
-            <article key={entry.slug} className="practice-card">
-              <h3>{entry.group}</h3>
-              <p>
-                {format.format(entry.count)} {t.questionsWord}
-              </p>
-              <Link className="text-link" href={`/quiz/library/${entry.slug}`}>
-                {t.startQuiz} <span aria-hidden="true">→</span>
-              </Link>
-            </article>
-          ))}
+          {library.map((entry) => {
+            const sets = Math.max(1, Math.ceil(entry.count / 25));
+            return (
+              <article key={entry.slug} className="practice-card">
+                <h3>{entry.group}</h3>
+                <p>
+                  {format.format(entry.count)} {t.questionsWord}
+                </p>
+                <Link
+                  className="text-link"
+                  href={sets > 1 ? `/quiz/library/${entry.slug}?set=1` : `/quiz/library/${entry.slug}`}
+                >
+                  {t.startQuiz} <span aria-hidden="true">→</span>
+                </Link>
+                {sets > 1 && (
+                  <span className="set-links">
+                    {Array.from({ length: sets }, (_, i) => (
+                      <Link key={i} href={`/quiz/library/${entry.slug}?set=${i + 1}`}>
+                        {t.setWord} {format.format(i + 1)}
+                      </Link>
+                    ))}
+                  </span>
+                )}
+              </article>
+            );
+          })}
         </div>
       </section>
     </main>

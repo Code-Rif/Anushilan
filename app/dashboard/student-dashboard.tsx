@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { logout } from "../auth/actions";
 import type { DashboardStats } from "@/lib/study/data";
+import { courseBySlug } from "@/lib/study/courses";
 import { lessons } from "@/lib/study/lessons";
 import { useCopy } from "../site-shell";
 import "../study.css";
@@ -11,9 +12,11 @@ import "../study.css";
 export default function StudentDashboard({
   email,
   stats,
+  myCourses,
 }: {
   email: string;
   stats: DashboardStats | null;
+  myCourses: { slug: string; percent: number }[];
 }) {
   const { language, t } = useCopy();
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
@@ -65,6 +68,30 @@ export default function StudentDashboard({
           <span>{t.mistakesLabel}</span>
         </section>
       </div>
+
+      {myCourses.length > 0 && (
+        <section className="my-courses">
+          <h2>{t.myCoursesTitle}</h2>
+          <ul className="my-course-list">
+            {myCourses.map((entry) => {
+              const course = courseBySlug(entry.slug);
+              if (!course) return null;
+              return (
+                <li key={entry.slug}>
+                  <span>{language === "bn" ? course.titleBn : course.titleEn}</span>
+                  <span className="course-bar">
+                    <i style={{ width: `${entry.percent}%` }} />
+                  </span>
+                  <span>{format.format(entry.percent)}%</span>
+                  <Link className="text-link" href={`/courses/${entry.slug}`}>
+                    {t.continueCourse} <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <div className="dashboard-grid">
         <section>
