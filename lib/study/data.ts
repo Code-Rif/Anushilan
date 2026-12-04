@@ -1,6 +1,7 @@
 import "server-only";
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
+import { chunkIds } from "./quiz-core";
 
 // Read models for the study features (practice index, quizzes, notebook,
 // lessons, dashboard). All access goes through the server Supabase client;
@@ -236,11 +237,7 @@ export async function getTopicSets(
 ): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
   const questions = await fetchQuestionIds({ topicId });
   if (!questions) return null;
-  const sets: { offset: number; ids: number[] }[] = [];
-  for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
-    sets.push({ offset, ids: questions.slice(offset, offset + SET_SIZE).map((q) => q.id) });
-  }
-  return { sets };
+  return { sets: chunkIds(questions.map((q) => q.id), SET_SIZE) };
 }
 
 export async function getLibrarySets(
@@ -248,11 +245,7 @@ export async function getLibrarySets(
 ): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
   const questions = await fetchQuestionIds({ libraryGroup: group });
   if (!questions) return null;
-  const sets: { offset: number; ids: number[] }[] = [];
-  for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
-    sets.push({ offset, ids: questions.slice(offset, offset + SET_SIZE).map((q) => q.id) });
-  }
-  return { sets };
+  return { sets: chunkIds(questions.map((q) => q.id), SET_SIZE) };
 }
 
 // Question ids from a contiguous range of a topic (for lectures that take

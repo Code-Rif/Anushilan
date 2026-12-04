@@ -84,15 +84,17 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   }, [language, title, home.brand]);
 
   // Footer year: new Date() is not allowed during prerender in a client
-  // component (Next cache components), so it is read after mount.
-  const [year, setYear] = useState(language === "bn" ? "২০২৬" : "2026");
-  useEffect(() => {
-    setYear(
+  // component (Next cache components), so the real year is read through
+  // useSyncExternalStore's client snapshot; the server snapshot returns the
+  // fallback so prerender and hydration agree.
+  const year = useSyncExternalStore(
+    () => () => {},
+    () =>
       new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en", {
         useGrouping: false,
       }).format(new Date().getFullYear()),
-    );
-  }, [language]);
+    () => (language === "bn" ? "২০২৬" : "2026"),
+  );
 
   return (
     <LanguageContext.Provider value={language}>

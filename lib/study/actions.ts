@@ -2,6 +2,7 @@
 
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
+import { gradeAttempt } from "./quiz-core";
 import type { QuizMode } from "./data";
 
 export type SubmittedAnswer = { questionId: number; selected: number | null };
@@ -31,11 +32,6 @@ type AnswerRow = {
   explanation: string | null;
 };
 
-function toOptions(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string");
-}
-
 const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook"];
 
 export async function submitAttempt(input: {
@@ -64,23 +60,7 @@ export async function submitAttempt(input: {
     .select("id, question, options, correct_index, explanation")
     .in("id", ids);
   if (error || !rows) return { error: "unavailable" };
-  const byId = new Map((rows as AnswerRow[]).map((row) => [row.id, row]));
-
-  const review: ReviewItem[] = [];
-  for (const answer of answers) {
-    const row = byId.get(answer.questionId);
-    if (!row) continue;
-    review.push({
-      questionId: row.id,
-      question: row.question,
-      options: toOptions(row.options),
-      selected: answer.selected,
-      correctIndex: row.correct_index,
-      isCorrect: answer.selected !== null && answer.selected === row.correct_index,
-      explanation: row.explanation,
-    });
-  }
-  const correct = review.filter((item) => item.isCorrect).length;
+  const { review, correct } = gradeAttempt(rows as AnswerRow[], answers);
   const result: SubmitResult = { saved: false, correct, total: review.length, review };
 
   const {
