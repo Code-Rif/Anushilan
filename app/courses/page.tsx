@@ -9,17 +9,18 @@ export const metadata = { title: "কোর্সসমূহ | অনুশী�
 async function Catalogue() {
   const user = await getCurrentUser();
   const enrollments = user ? await getEnrollments(user.id) : null;
-  const cards: CourseCardData[] = [];
-  for (const course of COURSES) {
-    const progress = await getCourseSetProgress(course, user?.id ?? null);
-    cards.push({
-      course,
-      totalSets: progress.totalSets,
-      totalQuestions: progress.totalQuestions,
-      doneSets: progress.doneSets,
-      enrolled: enrollments?.includes(course.slug) ?? false,
-    });
-  }
+  const cards: CourseCardData[] = await Promise.all(
+    COURSES.map(async (course) => {
+      const progress = await getCourseSetProgress(course, user?.id ?? null);
+      return {
+        course,
+        totalSets: progress.totalSets,
+        totalQuestions: progress.totalQuestions,
+        doneSets: progress.doneSets,
+        enrolled: enrollments?.includes(course.slug) ?? false,
+      };
+    }),
+  );
   return <CoursesScreen cards={cards} />;
 }
 

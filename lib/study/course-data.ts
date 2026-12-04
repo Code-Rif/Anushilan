@@ -107,10 +107,9 @@ export async function getCourseView(
   const topicNames = new Map(index.topics.map((t) => [t.id, t.name]));
   const attempted = userId ? await getAttemptedQuestionIds(userId) : null;
 
-  const lectures: LectureView[] = [];
-  for (const lecture of course.lectures) {
-    lectures.push(await lectureView(lecture, topicNames, attempted));
-  }
+  const lectures = await Promise.all(
+    course.lectures.map((lecture) => lectureView(lecture, topicNames, attempted)),
+  );
 
   const librarySets: SetView[] = [];
   if (course.includeLibrary) {

@@ -102,7 +102,7 @@ export async function getPracticeIndex(): Promise<{
   if (!client) return null;
   const [topicsResult, questionsResult] = await Promise.all([
     client.from("topics").select("id, name, sort_order").order("sort_order"),
-    client.from("questions").select("id, topic_id, library_group, question").limit(2000),
+    client.from("questions").select("id, topic_id, library_group, question").eq("status", "approved").limit(2000),
   ]);
   if (topicsResult.error || questionsResult.error || !topicsResult.data) return null;
 
@@ -164,6 +164,7 @@ async function fetchQuestions(filter: {
   let query = client
     .from("questions")
     .select("id, topic_id, library_group, question, options")
+    .eq("status", "approved")
     .order("id")
     .limit(1000);
   if (filter.topicId !== undefined) query = query.eq("topic_id", filter.topicId);
@@ -207,11 +208,33 @@ export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise
   return { mode: "library", title: group + (slice ? slice.suffix : ""), topicId: null, libraryGroup: group, questions };
 }
 
+// Ids + texts only (no options) — the set builders and counters use this
+// instead of fetchQuestions so course pages stay fast.
+async function fetchQuestionIds(filter: {
+  topicId?: number;
+  libraryGroup?: string;
+}): Promise<QuizQuestion[] | null> {
+  const client = await readClient();
+  if (!client) return null;
+  let query = client
+    .from("questions")
+    .select("id, topic_id, library_group, question")
+    .eq("status", "approved")
+    .order("id")
+    .limit(1000);
+  if (filter.topicId !== undefined) query = query.eq("topic_id", filter.topicId);
+  if (filter.libraryGroup !== undefined) query = query.eq("library_group", filter.libraryGroup);
+  const { data, error } = await query;
+  if (error || !data) return null;
+  const rows = dedupeByText(data as QuestionRow[]);
+  return rows.map((row) => ({ id: row.id, question: row.question, options: [] }));
+}
+
 // The ≤25 sets of a topic: question ids per set, in serving order.
 export async function getTopicSets(
   topicId: number,
 ): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
-  const questions = await fetchQuestions({ topicId });
+  const questions = await fetchQuestionIds({ topicId });
   if (!questions) return null;
   const sets: { offset: number; ids: number[] }[] = [];
   for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
@@ -223,7 +246,7 @@ export async function getTopicSets(
 export async function getLibrarySets(
   group: string,
 ): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {
-  const questions = await fetchQuestions({ libraryGroup: group });
+  const questions = await fetchQuestionIds({ libraryGroup: group });
   if (!questions) return null;
   const sets: { offset: number; ids: number[] }[] = [];
   for (let offset = 0; offset < questions.length; offset += SET_SIZE) {
@@ -239,13 +262,13 @@ export async function getTopicRangeIds(
   offset: number,
   limit: number,
 ): Promise<number[] | null> {
-  const questions = await fetchQuestions({ topicId });
+  const questions = await fetchQuestionIds({ topicId });
   if (!questions) return null;
   return questions.slice(offset, offset + limit).map((q) => q.id);
 }
 
 export async function getTopicQuestionCount(topicId: number): Promise<number | null> {
-  const questions = await fetchQuestions({ topicId });
+  const questions = await fetchQuestionIds({ topicId });
   return questions ? questions.length : null;
 }
 

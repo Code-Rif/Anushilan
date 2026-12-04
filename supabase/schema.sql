@@ -35,7 +35,7 @@ create table if not exists public.profiles (
   id           uuid primary key references auth.users (id) on delete cascade,
   display_name text,
   role         text not null default 'student'
-                 check (role in ('student', 'admin')),
+                 check (role in ('student', 'instructor', 'admin')),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -75,6 +75,23 @@ as $$
   );
 $$;
 
+-- Helper for RLS policies: is the current user staff (admin or instructor)?
+create or replace function public.is_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role in ('admin', 'instructor')
+  );
+$$;
+
+create index if not exists questions_status_idx on public.questions (status);
+create index if not exists questions_created_by_idx on public.questions (created_by);
+
 -- ----------------------------------------------------------------------------
 -- topics — the 17 v1 questionBank keys (incl. 'Quick Mix', which has no
 -- questions of its own in v1; in v2 a Quick Mix quiz is built by sampling
@@ -101,6 +118,9 @@ create table if not exists public.questions (
   correct_index int not null check (correct_index between 0 and 3),
   explanation   text,
   source        text check (source in ('coaching', 'ai')),
+  status        text not null default 'approved'
+                  check (status in ('draft', 'pending', 'approved', 'rejected')),
+  created_by    uuid references public.profiles (id) on delete set null,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
   constraint questions_exactly_one_home
@@ -242,14 +262,44 @@ drop policy if exists topics_admin_write on public.topics;
 create policy topics_admin_write on public.topics
   for all using (public.is_admin()) with check (public.is_admin());
 
--- questions: public read; admin write.
+-- questions: students/guests read approved only; creators read their own
+-- work in progress; admins read and write everything; instructors create
+-- drafts/pending questions and edit their own non-live questions.
 drop policy if exists questions_select_all on public.questions;
-create policy questions_select_all on public.questions
-  for select using (true);
+drop policy if exists questions_select_scoped on public.questions;
+create policy questions_select_scoped on public.questions
+  for select using (
+    status = 'approved'
+    or public.is_admin()
+    or created_by = auth.uid()
+  );
 
 drop policy if exists questions_admin_write on public.questions;
 create policy questions_admin_write on public.questions
   for all using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists questions_instructor_insert on public.questions;
+create policy questions_instructor_insert on public.questions
+  for insert with check (
+    created_by = auth.uid()
+    and public.is_staff()
+    and status in ('draft', 'pending')
+  );
+
+drop policy if exists questions_instructor_update on public.questions;
+create policy questions_instructor_update on public.questions
+  for update using (
+    created_by = auth.uid()
+    and status in ('draft', 'pending', 'rejected')
+  ) with check (
+    created_by = auth.uid()
+    and status in ('draft', 'pending', 'rejected')
+  );
+
+-- profiles: admins may update any row (role management).
+drop policy if exists profiles_admin_update on public.profiles;
+create policy profiles_admin_update on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
 
 -- quiz_attempts: strictly your own rows; admins can read all (future reports).
 drop policy if exists quiz_attempts_own on public.quiz_attempts;

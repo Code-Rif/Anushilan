@@ -126,3 +126,12 @@ quiz. Verified locally: /lessons renders 9 embeds.
 - **Pages**: /courses catalogue (filter chips, contents bullets, enrolled progress) + /courses/[slug] detail (hero, যা যা শিখবে, serial syllabus accordion with per-set ✓ from the user's attempt_answers, includes sidebar, services grid). Nav gains কোর্সসমূহ; dashboard gains আমার কোর্স with progress.
 - **Enrollments**: new `enrollments` table (schema.sql + dynamic-v2/add-enrollments.sql for Rif to run in the SQL Editor). Reads degrade gracefully until the table exists; enrolling is a server action, duplicates count as success.
 - Verified: typegen + tsc + production build pass (18 routes); local prod server — /courses + all 3 detail pages 200 with the real set map (বাক্য 4 sets, সন্ধি topics 2+1+2 sets, library 4+1 sets); /quiz/topic/1?set=2 serves exactly 25 questions vs 78 unsliced.
+
+## 2026-12-04 — Staff phase 1: admin panel + instructor studio (built at Rif's request, functional first)
+
+- **Roles**: profiles.role gains 'instructor' (add-staff.sql); questions gain status (draft/pending/approved/rejected, existing rows default 'approved') + created_by. RLS tightened: students/guests read ONLY approved questions (data.ts also filters status='approved'); instructors insert/edit their own non-live questions; admins get profiles_admin_update for role management. Rif becomes the first admin via the same SQL (update by his auth email).
+- **Login** routes by role: admin → /admin, instructor → /studio, student → /dashboard. Proxy matcher guards /admin/* and /studio/*; layouts re-check the role server-side.
+- **/admin**: overview (users/questions/attempts/enrollments counts, pending count, content health: duplicate options / missing explanations / AI source computed live), approval queue (approve/reject pending questions), question bank (issue filters dup/noexp/ai), users & roles (promote/demote, self-lockout guarded).
+- **/studio**: my questions with status counts + list, question builder form (topic, 4 options, correct radio, explanation, source; draft or submit — admins may publish directly), edit page for own non-live questions.
+- **Speed fix** (from the course recheck): course pages no longer download full options payloads for set building (fetchQuestionIds: id+text only) and lecture/course progress loads in parallel — first-click blank-main waits should shrink.
+- Verified: typegen + tsc + production build pass; guest /admin → 307 to /login locally. Live verification follows Rif running add-staff.sql, then the push.

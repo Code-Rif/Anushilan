@@ -37,6 +37,16 @@ export async function authenticate(mode: AuthMode, _previous: AuthState, form: F
 
   if (result.error) return { email, issue: issueFor(result.error) };
   if (mode === "register" && !result.data.session) return { email, checkInbox: true };
+  if (mode === "login" && result.data.user) {
+    const { data: profile } = await client
+      .from("profiles")
+      .select("role")
+      .eq("id", result.data.user.id)
+      .maybeSingle();
+    const role = (profile as { role?: string } | null)?.role;
+    if (role === "admin") redirect("/admin");
+    if (role === "instructor") redirect("/studio");
+  }
   redirect("/dashboard");
 }
 
