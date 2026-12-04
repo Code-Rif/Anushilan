@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useActionState, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { logout } from "./auth/actions";
 import { homeText } from "./home-text";
+import { IconBolt, IconBook, IconChart, IconClock, IconLayers, IconNotebook, IconPlay, IconTarget } from "./icons";
 import { studentText } from "./student-text";
 
 type Language = keyof typeof homeText;
@@ -82,16 +83,40 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     document.title = `${home.brand} | ${title}`;
   }, [language, title, home.brand]);
 
+  // Footer year: new Date() is not allowed during prerender in a client
+  // component (Next cache components), so it is read after mount.
+  const [year, setYear] = useState(language === "bn" ? "২০২৬" : "2026");
+  useEffect(() => {
+    setYear(
+      new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en", {
+        useGrouping: false,
+      }).format(new Date().getFullYear()),
+    );
+  }, [language]);
+
   return (
     <LanguageContext.Provider value={language}>
+      <div className="bg-fx" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <span className="fx-icon" style={{ left: "5%", top: "16%", width: 44, height: 44, color: "#2f7d5f", animationDuration: "34s", animationDelay: "-6s" }}><IconBook /></span>
+        <span className="fx-icon" style={{ left: "88%", top: "12%", width: 38, height: 38, color: "#b66c21", animationDuration: "29s", animationDelay: "-12s" }}><IconTarget /></span>
+        <span className="fx-icon" style={{ left: "78%", top: "58%", width: 52, height: 52, color: "#93392a", animationDuration: "40s", animationDelay: "-3s" }}><IconNotebook /></span>
+        <span className="fx-icon" style={{ left: "11%", top: "64%", width: 36, height: 36, color: "#93392a", animationDuration: "31s", animationDelay: "-18s" }}><IconChart /></span>
+        <span className="fx-icon" style={{ left: "46%", top: "7%", width: 30, height: 30, color: "#2f7d5f", animationDuration: "26s", animationDelay: "-9s" }}><IconBolt /></span>
+        <span className="fx-icon" style={{ left: "62%", top: "82%", width: 42, height: 42, color: "#b66c21", animationDuration: "37s", animationDelay: "-21s" }}><IconPlay /></span>
+        <span className="fx-icon" style={{ left: "26%", top: "86%", width: 34, height: 34, color: "#2f7d5f", animationDuration: "33s", animationDelay: "-14s" }}><IconClock /></span>
+        <span className="fx-icon" style={{ left: "94%", top: "78%", width: 34, height: 34, color: "#2f7d5f", animationDuration: "28s", animationDelay: "-4s" }}><IconLayers /></span>
+      </div>
       <header className="masthead"><div className="frame masthead-inner">
         <Link href="/" className="wordmark"><BookMark />{home.brand}</Link>
         <nav className="site-nav" aria-label={language === "bn" ? "প্রধান মেনু" : "Main menu"}>
-          <Link href="/#sample">{t.practice}</Link>
-          <Link href="/practice" prefetch={false} aria-current={path === "/practice" ? "page" : undefined}>{t.practiceNav}</Link>
-          <Link href="/lessons" prefetch={false} aria-current={path === "/lessons" ? "page" : undefined}>{t.lessonsNav}</Link>
-          <Link href="/notebook" prefetch={false} aria-current={path === "/notebook" ? "page" : undefined}>{t.notebookNav}</Link>
-          <Link href="/dashboard" prefetch={false} aria-current={path === "/dashboard" ? "page" : undefined}>{t.dashboard}</Link>
+          <Link href="/#sample"><IconBolt className="nav-ic" />{t.practice}</Link>
+          <Link href="/practice" prefetch={false} aria-current={path === "/practice" ? "page" : undefined}><IconTarget className="nav-ic" />{t.practiceNav}</Link>
+          <Link href="/lessons" prefetch={false} aria-current={path === "/lessons" ? "page" : undefined}><IconBook className="nav-ic" />{t.lessonsNav}</Link>
+          <Link href="/notebook" prefetch={false} aria-current={path === "/notebook" ? "page" : undefined}><IconNotebook className="nav-ic" />{t.notebookNav}</Link>
+          <Link href="/dashboard" prefetch={false} aria-current={path === "/dashboard" ? "page" : undefined}><IconChart className="nav-ic" />{t.dashboard}</Link>
         </nav>
         <div className="masthead-actions">
           <div className="language-picker" role="group" aria-label={home.language}>
@@ -112,6 +137,30 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
       </div></header>
       {children}
+      <footer className="site-footer">
+        <div className="frame footer-grid">
+          <div className="footer-brand">
+            <Link href="/" className="wordmark"><BookMark />{home.brand}</Link>
+            <p>{home.footerTag}</p>
+          </div>
+          <nav className="footer-col" aria-label={home.footerExplore}>
+            <h3>{home.footerExplore}</h3>
+            <Link href="/">{home.brand}</Link>
+            <Link href="/#sample">{t.practice}</Link>
+            <Link href="/practice" prefetch={false}>{t.practiceNav}</Link>
+          </nav>
+          <nav className="footer-col" aria-label={home.footerStudy}>
+            <h3>{home.footerStudy}</h3>
+            <Link href="/lessons" prefetch={false}>{t.lessonsNav}</Link>
+            <Link href="/notebook" prefetch={false}>{t.notebookNav}</Link>
+            <Link href="/dashboard" prefetch={false}>{t.dashboard}</Link>
+          </nav>
+        </div>
+        <div className="frame footer-base">
+          <span>© {year} {home.brand}</span>
+          <span>{home.footerRights}</span>
+        </div>
+      </footer>
     </LanguageContext.Provider>
   );
 }

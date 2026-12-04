@@ -4,7 +4,95 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { lessons } from "@/lib/study/lessons";
 import { lessonVideos } from "@/lib/study/videos";
+import {
+  IconArrow,
+  IconBolt,
+  IconBook,
+  IconChart,
+  IconLayers,
+  IconNotebook,
+  IconPlay,
+  IconRefresh,
+  IconTarget,
+} from "./icons";
+import Reveal from "./reveal";
 import { useCopy } from "./site-shell";
+
+const FEATURE_ICONS = [IconTarget, IconNotebook, IconPlay, IconChart, IconLayers, IconBolt];
+const STEP_ICONS = [IconBook, IconTarget, IconRefresh];
+
+// What the platform offers — the existing features, presented as one grid.
+function Features() {
+  const { home } = useCopy();
+  return (
+    <section className="features" aria-labelledby="features-heading">
+      <h2 id="features-heading">{home.featuresTitle}</h2>
+      <p className="features-intro">{home.featuresIntro}</p>
+      <div className="feature-grid">
+        {home.features.map((feature, i) => {
+          const Icon = FEATURE_ICONS[i];
+          return (
+            <Reveal key={feature.title} delay={i * 70}>
+              <article className="feature-card">
+                <span className="feature-icon">
+                  <Icon />
+                </span>
+                <h3>{feature.title}</h3>
+                <p>{feature.desc}</p>
+              </article>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// Three-step how-it-works strip.
+function Steps() {
+  const { home } = useCopy();
+  return (
+    <section className="steps" aria-labelledby="steps-heading">
+      <h2 id="steps-heading">{home.stepsTitle}</h2>
+      <div className="steps-grid">
+        {home.steps.map((step, i) => {
+          const Icon = STEP_ICONS[i];
+          return (
+            <Reveal key={step.title} delay={i * 110}>
+              <div className="step">
+                <span className="step-badge">
+                  <Icon />
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+// Closing call-to-action band (guests: register; everyone: practise).
+function CtaBand() {
+  const { home } = useCopy();
+  return (
+    <section className="cta-band">
+      <h2>{home.ctaTitle}</h2>
+      <p>{home.ctaDesc}</p>
+      <div className="cta-actions">
+        <Link className="button cta-primary" href="/register">
+          {home.ctaPrimary}
+          <IconArrow className="btn-ic" />
+        </Link>
+        <Link className="button cta-secondary" href="/practice" prefetch={false}>
+          {home.ctaSecondary}
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 const SHOWCASE_IMAGES = [
   "/images/study-hero.webp",
@@ -198,6 +286,9 @@ export default function HomeSections({
                   {format.format(bcsQuestions)}
                   {home.questionsWord}
                 </span>
+                <span className="path-go">
+                  <IconArrow />
+                </span>
               </div>
             </div>
           </Link>
@@ -224,12 +315,18 @@ export default function HomeSections({
                   {format.format(libraryQuestions)}
                   {home.libraryWord}
                 </span>
+                <span className="path-go">
+                  <IconArrow />
+                </span>
               </div>
             </div>
           </Link>
         </div>
       </section>
+      <Features />
+      <Steps />
       <Stories />
+      <CtaBand />
     </>
   );
 }

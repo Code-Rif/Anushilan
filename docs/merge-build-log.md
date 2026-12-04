@@ -97,3 +97,24 @@ quiz. Verified locally: /lessons renders 9 embeds.
 - Root cause: getPracticeIndex keyed its "all texts" set by section+text.
   Fixed to key by text alone; the BCS card now uses a distinct banglaQuestions
   count computed the same way. Live stats strip: 478 -> 379.
+
+## 2026-12-04 — Visual pass 3: professional restructure (mockups v3–v6, Rif-approved)
+- Rif's rules honoured: hero untouched (its design lives in app/study.css and
+  overrides everything below), demo-first — four mockup rounds reviewed before
+  this push; colour grading (cream #f8f7f0 / deep green / gold) kept, plus one
+  new accent sampled from the hero workbook: book red #93392a.
+- Whole-site animated background (in SiteShell, every page): three drifting
+  palette glows + panning light wash + dot texture + eight study icons
+  (book/target/notebook/chart/bolt/play/clock/layers) flowing at 8% opacity.
+  prefers-reduced-motion disables the motion.
+- Dynamic icon set (app/icons.tsx, stroke SVG) in the nav and cards; icons
+  lift/tilt/glow on hover. Scroll-reveal wrapper (app/reveal.tsx) fades
+  sections up as they enter.
+- Homepage reorganised: hero → showcase → stats → course paths (arrow chips)
+  → features grid (6 real features) → "how it works" 3 steps → stories →
+  CTA band → sample question. Copy in app/home-text.ts (bn + en).
+- Professional finish: sticky blurred masthead, glow/gradient buttons,
+  gradient stat numbers, and the site's first footer (brand, Explore/Study
+  links, copyright). Study-area cards gained hover lift + glow (study.css).
+- Verified: lint + tsc + production build pass; local prod smoke test 200 on
+  /, /practice, /lessons, /login with all new sections present.
