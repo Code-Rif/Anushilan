@@ -178,9 +178,11 @@ async function fetchQuestions(filter: {
   return rows.map((row) => ({ id: row.id, question: row.question, options: toOptions(row.options) }));
 }
 
-// Rif's rule (2026-12-04): no quiz set may contain more than 25 questions.
-// Bigger topics and library groups are served in sets of at most SET_SIZE.
-export const SET_SIZE = 25;
+// Rif's rule (2026-12-04, revised 2026-12-05): no topic quiz set may
+// contain more than 30 questions. Bigger topics and library groups are
+// served in parts of at most SET_SIZE. Full exam papers and standalone
+// sets that arrive whole (no topic split) are exempt — see loadPaperQuiz.
+export const SET_SIZE = 30;
 
 export type QuizSlice = { offset: number; limit: number; suffix: string };
 
@@ -218,7 +220,7 @@ export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise
   };
 }
 
-// A full past paper as one sitting. Papers are exempt from the ≤25 set
+// A full past paper as one sitting. Papers are exempt from the ≤30 set
 // rule: every approved question of the paper is served, in the paper's own
 // order (paper_questions.position). Questions still waiting in the approval
 // queue are simply not served yet — the archive counts them truthfully.
@@ -281,7 +283,7 @@ async function fetchQuestionIds(filter: {
   return rows.map((row) => ({ id: row.id, question: row.question, options: [] }));
 }
 
-// The ≤25 sets of a topic: question ids per set, in serving order.
+// The ≤30 sets of a topic: question ids per set, in serving order.
 export async function getTopicSets(
   topicId: number,
 ): Promise<{ sets: { offset: number; ids: number[] }[] } | null> {

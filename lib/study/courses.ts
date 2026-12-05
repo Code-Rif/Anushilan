@@ -87,12 +87,12 @@ export const COURSES: CourseDef[] = [
     descEn: "From sounds to samas — every BCS Bangla grammar topic in ordered modules, with the lecture library's questions.",
     learnBn: [
       "BCS সিলেবাসের বাংলা ব্যাকরণ অংশ ধারাবাহিকভাবে শেষ করা",
-      "৩৫৩টি অনুশীলন প্রশ্ন — ২৫টি করে ছোট সেটে",
+      "অনুশীলন প্রশ্ন — ৩০টি করে ছোট সেটে",
       "লেকচার লাইব্রেরির প্রশ্নে ভিডিওভিত্তিক অনুশীলন",
     ],
     learnEn: [
       "Finish the BCS Bangla grammar syllabus in order",
-      "353 practice questions — in small sets of at most 25",
+      "Practice questions — in small sets of at most 30",
       "Video-based practice with the lecture library questions",
     ],
     lectures: BANGLA_SERIAL,

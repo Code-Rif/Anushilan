@@ -1,5 +1,5 @@
 // Pure quiz logic — no database, no server imports — so the two rules that
-// must never be wrong (grading and the ≤25 set rule) can be unit-tested.
+// must never be wrong (grading and the ≤30 set rule) can be unit-tested.
 // Used by actions.ts (grading) and data.ts (set building).
 
 export type SubmittedAnswerLike = { questionId: number; selected: number | null };
@@ -56,7 +56,7 @@ export function gradeAttempt(
 }
 
 // Split question ids into consecutive sets of at most `size`, each with the
-// offset it starts at. This is Rif's ≤25 rule (2026-12-04) as a pure
+// offset it starts at. This is Rif's ≤30 rule (2026-12-05) as a pure
 // function: no set may ever exceed the size.
 export function chunkIds(ids: number[], size: number): { offset: number; ids: number[] }[] {
   const sets: { offset: number; ids: number[] }[] = [];

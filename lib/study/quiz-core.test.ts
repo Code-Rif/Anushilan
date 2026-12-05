@@ -72,37 +72,37 @@ describe("gradeAttempt", () => {
   });
 });
 
-describe("chunkIds (the ≤25 set rule)", () => {
+describe("chunkIds (the ≤30 set rule)", () => {
   const ids = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 
   it("returns no sets for an empty topic", () => {
     expect(chunkIds([], 25)).toEqual([]);
   });
 
-  it("keeps exactly 25 in one set", () => {
-    const sets = chunkIds(ids(25), 25);
+  it("keeps exactly 30 in one set", () => {
+    const sets = chunkIds(ids(30), 30);
     expect(sets).toHaveLength(1);
-    expect(sets[0]).toEqual({ offset: 0, ids: ids(25) });
+    expect(sets[0]).toEqual({ offset: 0, ids: ids(30) });
   });
 
-  it("splits 26 into 25 + 1 with the right offset", () => {
-    const sets = chunkIds(ids(26), 25);
-    expect(sets.map((s) => s.ids.length)).toEqual([25, 1]);
-    expect(sets[1].offset).toBe(25);
-    expect(sets[1].ids).toEqual([26]);
+  it("splits 31 into 30 + 1 with the right offset", () => {
+    const sets = chunkIds(ids(31), 30);
+    expect(sets.map((s) => s.ids.length)).toEqual([30, 1]);
+    expect(sets[1].offset).toBe(30);
+    expect(sets[1].ids).toEqual([31]);
   });
 
-  it("splits 78 (the বাক্য topic) into 25 + 25 + 25 + 3", () => {
-    const sets = chunkIds(ids(78), 25);
-    expect(sets.map((s) => s.ids.length)).toEqual([25, 25, 25, 3]);
-    expect(sets.map((s) => s.offset)).toEqual([0, 25, 50, 75]);
+  it("splits 78 (the বাক্য topic) into 30 + 30 + 18", () => {
+    const sets = chunkIds(ids(78), 30);
+    expect(sets.map((s) => s.ids.length)).toEqual([30, 30, 18]);
+    expect(sets.map((s) => s.offset)).toEqual([0, 30, 60]);
     expect(sets.flatMap((s) => s.ids)).toEqual(ids(78));
   });
 
   it("never produces a set larger than the size, for any count", () => {
-    for (const n of [1, 24, 25, 26, 49, 50, 51, 100, 354]) {
-      for (const set of chunkIds(ids(n), 25)) {
-        expect(set.ids.length).toBeLessThanOrEqual(25);
+    for (const n of [1, 29, 30, 31, 59, 60, 61, 100, 354]) {
+      for (const set of chunkIds(ids(n), 30)) {
+        expect(set.ids.length).toBeLessThanOrEqual(30);
       }
     }
   });
