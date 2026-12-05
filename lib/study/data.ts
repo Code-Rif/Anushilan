@@ -13,7 +13,7 @@ import { chunkIds } from "./quiz-core";
 // therefore dedupe by question text inside each set, and headline totals
 // dedupe across the whole bank — a question is never counted twice.
 
-export type QuizMode = "topic" | "library" | "quick_mix" | "notebook";
+export type QuizMode = "topic" | "library" | "quick_mix" | "notebook" | "paper";
 
 export type QuizQuestion = {
   id: number;
@@ -26,6 +26,7 @@ export type QuizData = {
   title: string;
   topicId: number | null;
   libraryGroup: string | null;
+  paperId: number | null;
   questions: QuizQuestion[];
 };
 
@@ -197,6 +198,7 @@ export async function loadTopicQuiz(topicId: number, slice?: QuizSlice): Promise
     title: (topic.name as string) + (slice ? slice.suffix : ""),
     topicId,
     libraryGroup: null,
+    paperId: null,
     questions,
   };
 }
@@ -206,7 +208,55 @@ export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise
   if (!all) return null;
   const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
   if (questions.length === 0) return null;
-  return { mode: "library", title: group + (slice ? slice.suffix : ""), topicId: null, libraryGroup: group, questions };
+  return {
+    mode: "library",
+    title: group + (slice ? slice.suffix : ""),
+    topicId: null,
+    libraryGroup: group,
+    paperId: null,
+    questions,
+  };
+}
+
+// A full past paper as one sitting. Papers are exempt from the ≤25 set
+// rule: every approved question of the paper is served, in the paper's own
+// order (paper_questions.position). Questions still waiting in the approval
+// queue are simply not served yet — the archive counts them truthfully.
+export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
+  const client = await readClient();
+  if (!client) return null;
+  const { data: paper } = await client
+    .from("papers")
+    .select("id, title")
+    .eq("id", paperId)
+    .maybeSingle();
+  if (!paper) return null;
+  const { data, error } = await client
+    .from("paper_questions")
+    .select("position, questions ( id, question, options, status )")
+    .eq("paper_id", paperId)
+    .order("position")
+    .limit(1000);
+  if (error || !data) return null;
+  const questions = data
+    .map((row) => firstOf((row as { questions: unknown }).questions))
+    .filter(
+      (q): q is Record<string, unknown> => q !== null && q.status === "approved",
+    )
+    .map((q) => ({
+      id: q.id as number,
+      question: q.question as string,
+      options: toOptions(q.options),
+    }));
+  if (questions.length === 0) return null;
+  return {
+    mode: "paper",
+    title: paper.title as string,
+    topicId: null,
+    libraryGroup: null,
+    paperId,
+    questions,
+  };
 }
 
 // Ids + texts only (no options) — the set builders and counters use this
@@ -302,6 +352,7 @@ export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {
     title: "Quick Mix",
     topicId: null,
     libraryGroup: null,
+    paperId: null,
     questions: shuffled(questions).slice(0, count),
   };
 }
@@ -326,7 +377,14 @@ export async function loadNotebookQuiz(userId: string): Promise<QuizData | null>
     question: row.question,
     options: toOptions(row.options),
   }));
-  return { mode: "notebook", title: "Mistake Notebook", topicId: null, libraryGroup: null, questions };
+  return {
+    mode: "notebook",
+    title: "Mistake Notebook",
+    topicId: null,
+    libraryGroup: null,
+    paperId: null,
+    questions,
+  };
 }
 
 export type NotebookEntry = {
@@ -403,7 +461,7 @@ export type DashboardStats = {
 export async function getDashboardStats(userId: string): Promise<DashboardStats | null> {
   const client = await readClient();
   if (!client) return null;
-  const [attemptsResult, lessonsResult, mistakesResult, topicsResult] = await Promise.all([
+  const [attemptsResult, lessonsResult, mistakesResult, topicsResult, papersResult] = await Promise.all([
     client
       .from("quiz_attempts")
       .select("id, topic_id, library_group, mode, total_questions, correct_count, created_at")
@@ -413,6 +471,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
     client.from("lesson_progress").select("lesson_id").eq("user_id", userId).eq("completed", true),
     client.from("mistakes").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("resolved", false),
     client.from("topics").select("id, name"),
+    client.from("papers").select("id, title"),
   ]);
   if (attemptsResult.error || !attemptsResult.data) return null;
 
@@ -428,6 +487,24 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
   const topicNames = new Map(
     ((topicsResult.data ?? []) as { id: number; name: string }[]).map((t) => [t.id, t.name]),
   );
+  const paperNames = new Map(
+    ((papersResult.data ?? []) as { id: number; title: string }[]).map((p) => [p.id, p.title]),
+  );
+  // Which paper each paper-mode attempt belongs to. A separate, guarded
+  // query: before migration 0002 runs, quiz_attempts has no paper_id column
+  // and this simply yields an empty map (labels fall back to "Paper").
+  const paperByAttempt = new Map<string, number>();
+  if (attempts.some((a) => a.mode === "paper")) {
+    const { data: paperRows } = await client
+      .from("quiz_attempts")
+      .select("id, paper_id")
+      .eq("user_id", userId)
+      .eq("mode", "paper")
+      .limit(100);
+    for (const row of (paperRows ?? []) as { id: string; paper_id: number | null }[]) {
+      if (row.paper_id !== null) paperByAttempt.set(row.id, row.paper_id);
+    }
+  }
   const averagePercent = attempts.length
     ? Math.round(
         (attempts.reduce((sum, a) => sum + a.correct_count / Math.max(a.total_questions, 1), 0) /
@@ -438,7 +515,9 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
   const labelFor = (a: (typeof attempts)[number]) =>
     a.mode === "quick_mix"
       ? "Quick Mix"
-      : a.library_group ?? (a.topic_id !== null ? topicNames.get(a.topic_id) ?? "Topic quiz" : "Topic quiz");
+      : a.mode === "paper"
+        ? (paperByAttempt.has(a.id) ? paperNames.get(paperByAttempt.get(a.id)!) ?? "Paper" : "Paper")
+        : a.library_group ?? (a.topic_id !== null ? topicNames.get(a.topic_id) ?? "Topic quiz" : "Topic quiz");
   return {
     attempts: attempts.length,
     averagePercent,

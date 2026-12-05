@@ -133,6 +133,35 @@ create index if not exists questions_library_group_idx
   on public.questions (library_group);
 
 -- ----------------------------------------------------------------------------
+-- papers + paper_questions — the previous-year papers archive (/papers).
+-- A paper is a full-length past exam sitting: its questions live in the
+-- shared questions table (each with its own topic) and are linked here in
+-- exam order. Papers are NOT split into ≤25-question sets.
+-- ----------------------------------------------------------------------------
+create table if not exists public.papers (
+  id               bigint generated always as identity primary key,
+  slug             text not null unique,
+  title            text not null,
+  exam_type        text not null check (exam_type in ('bcs', 'bank', 'govt')),
+  question_count   int  not null check (question_count > 0),
+  duration_minutes int  not null default 120 check (duration_minutes > 0),
+  created_at       timestamptz not null default now()
+);
+
+create table if not exists public.paper_questions (
+  paper_id    bigint not null references public.papers (id) on delete cascade,
+  question_id bigint not null references public.questions (id) on delete cascade,
+  position    int not null check (position > 0),
+  primary key (paper_id, question_id),
+  unique (paper_id, position)
+);
+
+create index if not exists paper_questions_paper_idx
+  on public.paper_questions (paper_id, position);
+create index if not exists paper_questions_question_idx
+  on public.paper_questions (question_id);
+
+-- ----------------------------------------------------------------------------
 -- quiz_attempts — one finished quiz sitting per row
 -- ----------------------------------------------------------------------------
 create table if not exists public.quiz_attempts (
@@ -140,8 +169,9 @@ create table if not exists public.quiz_attempts (
   user_id          uuid not null references public.profiles (id) on delete cascade,
   topic_id         bigint references public.topics (id) on delete set null,
   library_group    text check (library_group in ('Video 1', 'Video 2')),
+  paper_id         bigint references public.papers (id) on delete set null,
   mode             text not null default 'topic'
-                     check (mode in ('topic', 'library', 'quick_mix')),
+                     check (mode in ('topic', 'library', 'quick_mix', 'notebook', 'paper')),
   total_questions  int not null check (total_questions > 0),
   correct_count    int not null check (correct_count >= 0),
   duration_seconds int check (duration_seconds is null or duration_seconds >= 0),
@@ -151,6 +181,8 @@ create table if not exists public.quiz_attempts (
 
 create index if not exists quiz_attempts_user_created_idx
   on public.quiz_attempts (user_id, created_at desc);
+create index if not exists quiz_attempts_paper_idx
+  on public.quiz_attempts (paper_id);
 
 -- ----------------------------------------------------------------------------
 -- attempt_answers — per-question detail of an attempt
@@ -237,6 +269,8 @@ create trigger mistakes_touch before update on public.mistakes
 alter table public.profiles       enable row level security;
 alter table public.topics         enable row level security;
 alter table public.questions      enable row level security;
+alter table public.papers         enable row level security;
+alter table public.paper_questions enable row level security;
 alter table public.quiz_attempts  enable row level security;
 alter table public.attempt_answers enable row level security;
 alter table public.mistakes       enable row level security;
@@ -300,6 +334,16 @@ create policy questions_instructor_update on public.questions
 drop policy if exists profiles_admin_update on public.profiles;
 create policy profiles_admin_update on public.profiles
   for update using (public.is_admin()) with check (public.is_admin());
+
+-- papers + paper_questions: public read; writes happen only through
+-- migrations/seeds run by the project owner (no write policies).
+drop policy if exists papers_select_all on public.papers;
+create policy papers_select_all on public.papers
+  for select using (true);
+
+drop policy if exists paper_questions_select_all on public.paper_questions;
+create policy paper_questions_select_all on public.paper_questions
+  for select using (true);
 
 -- quiz_attempts: strictly your own rows; admins can read all (future reports).
 drop policy if exists quiz_attempts_own on public.quiz_attempts;

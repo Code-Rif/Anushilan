@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { LibrarySummary, TopicSummary } from "@/lib/study/data";
 import { useCopy } from "../site-shell";
+import { papersText } from "../papers-text";
 import "../study.css";
 
 export default function PracticeScreen({
@@ -13,6 +14,7 @@ export default function PracticeScreen({
   library: LibrarySummary[];
 }) {
   const { language, t } = useCopy();
+  const archive = papersText[language];
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
   return (
     <main className="frame practice-main">
@@ -87,6 +89,19 @@ export default function PracticeScreen({
               </article>
             );
           })}
+        </div>
+      </section>
+
+      <section aria-labelledby="archive-heading">
+        <h2 id="archive-heading">{archive.practiceCardTitle}</h2>
+        <div className="practice-grid">
+          <article className="practice-card is-featured">
+            <h3>{archive.practiceCardTitle}</h3>
+            <p>{archive.practiceCardDesc}</p>
+            <Link className="text-link" href="/papers">
+              {archive.practiceCardLink} <span aria-hidden="true">→</span>
+            </Link>
+          </article>
         </div>
       </section>
     </main>

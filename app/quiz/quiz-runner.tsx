@@ -52,6 +52,7 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
       mode: quiz.mode,
       topicId: quiz.topicId,
       libraryGroup: quiz.libraryGroup,
+      paperId: quiz.paperId,
       durationSeconds: elapsed,
       answers: quiz.questions.map((question, i) => ({
         questionId: question.id,

@@ -32,12 +32,13 @@ type AnswerRow = {
   explanation: string | null;
 };
 
-const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook"];
+const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook", "paper"];
 
 export async function submitAttempt(input: {
   mode: QuizMode;
   topicId: number | null;
   libraryGroup: string | null;
+  paperId: number | null;
   durationSeconds: number;
   answers: SubmittedAnswer[];
 }): Promise<SubmitResult | { error: "unavailable" }> {
@@ -103,6 +104,7 @@ export async function submitAttempt(input: {
       user_id: user.id,
       topic_id: input.mode === "topic" ? input.topicId : null,
       library_group: input.mode === "library" ? input.libraryGroup : null,
+      paper_id: input.mode === "paper" ? input.paperId : null,
       mode: input.mode,
       total_questions: review.length,
       correct_count: correct,
