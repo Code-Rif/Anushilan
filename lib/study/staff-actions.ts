@@ -13,6 +13,31 @@ async function requireRole(roles: ("admin" | "instructor")[]) {
   return { me, client };
 }
 
+type StaffContext = NonNullable<Awaited<ReturnType<typeof requireRole>>>;
+
+// Append one row to staff_audit_log (see migration 0003). Best-effort by
+// design: a logging failure must never fail the staff action itself.
+async function logAudit(
+  ctx: StaffContext,
+  action: string,
+  targetType: string,
+  targetId: string | number,
+  detail?: string,
+) {
+  try {
+    await ctx.client.from("staff_audit_log").insert({
+      actor_id: ctx.me.id,
+      actor_email: ctx.me.email,
+      action,
+      target_type: targetType,
+      target_id: String(targetId),
+      detail: detail ?? null,
+    });
+  } catch {
+    // Swallowed on purpose — see the comment above.
+  }
+}
+
 export async function approveQuestion(id: number): Promise<StaffActionResult> {
   const ctx = await requireRole(["admin"]);
   if (!ctx) return { ok: false, error: "forbidden" };
@@ -21,7 +46,9 @@ export async function approveQuestion(id: number): Promise<StaffActionResult> {
     .update({ status: "approved" })
     .eq("id", id)
     .eq("status", "pending");
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  if (error) return { ok: false, error: "failed" };
+  await logAudit(ctx, "approve", "question", id, "status: pending → approved");
+  return { ok: true };
 }
 
 export async function rejectQuestion(id: number): Promise<StaffActionResult> {
@@ -32,7 +59,9 @@ export async function rejectQuestion(id: number): Promise<StaffActionResult> {
     .update({ status: "rejected" })
     .eq("id", id)
     .eq("status", "pending");
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  if (error) return { ok: false, error: "failed" };
+  await logAudit(ctx, "reject", "question", id, "status: pending → rejected");
+  return { ok: true };
 }
 
 export async function setUserRole(userId: string, role: string): Promise<StaffActionResult> {
@@ -40,8 +69,22 @@ export async function setUserRole(userId: string, role: string): Promise<StaffAc
   if (!ctx) return { ok: false, error: "forbidden" };
   if (!["student", "instructor", "admin"].includes(role)) return { ok: false, error: "invalid" };
   if (userId === ctx.me.id) return { ok: false, error: "self" };
+  const { data: before } = await ctx.client
+    .from("profiles")
+    .select("display_name, role")
+    .eq("id", userId)
+    .maybeSingle();
+  const previous = before as { display_name: string | null; role: string } | null;
   const { error } = await ctx.client.from("profiles").update({ role }).eq("id", userId);
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  if (error) return { ok: false, error: "failed" };
+  await logAudit(
+    ctx,
+    "set_role",
+    "user",
+    userId,
+    `${previous?.display_name ?? userId} · role: ${previous?.role ?? "?"} → ${role}`,
+  );
+  return { ok: true };
 }
 
 export type QuestionInput = {
@@ -85,7 +128,9 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
         status,
       })
       .eq("id", input.id);
-    return error ? { ok: false, error: "failed" } : { ok: true, id: input.id };
+    if (error) return { ok: false, error: "failed" };
+    await logAudit(ctx, "edit_question", "question", input.id, `status: ${status}`);
+    return { ok: true, id: input.id };
   }
   const { data, error } = await ctx.client
     .from("questions")
@@ -102,5 +147,7 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "failed" };
-  return { ok: true, id: (data as { id: number }).id };
+  const newId = (data as { id: number }).id;
+  await logAudit(ctx, "create_question", "question", newId, `status: ${status}`);
+  return { ok: true, id: newId };
 }

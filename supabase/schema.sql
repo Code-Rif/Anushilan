@@ -403,3 +403,37 @@ alter table public.enrollments enable row level security;
 drop policy if exists enrollments_own on public.enrollments;
 create policy enrollments_own on public.enrollments
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ----------------------------------------------------------------------------
+-- staff_audit_log — one append-only row per staff action that changes
+-- content or accounts (question approve/reject, question create/edit, user
+-- role change), written by lib/study/staff-actions.ts after the action
+-- succeeds. The app has no service-role client — server actions write
+-- through the signed-in user's session — so an insert policy is required;
+-- it is restricted to staff naming themselves as the actor.
+-- ----------------------------------------------------------------------------
+create table if not exists public.staff_audit_log (
+  id          bigint generated always as identity primary key,
+  actor_id    uuid references public.profiles (id) on delete set null,
+  actor_email text,
+  action      text not null,
+  target_type text not null,
+  target_id   text,
+  detail      text,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists staff_audit_log_created_idx
+  on public.staff_audit_log (created_at desc);
+
+alter table public.staff_audit_log enable row level security;
+
+-- staff_audit_log: admins read; staff append rows about themselves only.
+-- (No update/delete policies: the log is append-only through the API.)
+drop policy if exists staff_audit_log_admin_read on public.staff_audit_log;
+create policy staff_audit_log_admin_read on public.staff_audit_log
+  for select using (public.is_admin());
+
+drop policy if exists staff_audit_log_staff_insert on public.staff_audit_log;
+create policy staff_audit_log_staff_insert on public.staff_audit_log
+  for insert with check (public.is_staff() and actor_id = auth.uid());

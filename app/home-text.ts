@@ -49,6 +49,8 @@ export const homeText = {
     footerExplore: "ঘুরে দেখো",
     footerStudy: "পড়াশোনা",
     footerRights: "সর্বস্বত্ব সংরক্ষিত।",
+    footerPrivacy: "গোপনীয়তা নীতি",
+    footerTerms: "ব্যবহারের শর্তাবলি",
     stories: [
       { quote: "বাংলা ব্যাকরণের ক্লাসগুলো এককথায় অসাধারণ — কঠিন বিষয়গুলো এত সহজভাবে বুঝিয়েছেন যে সন্ধি আর সমাস এখন পানির মতো।", name: "শিক্ষার্থীর নাম", role: "BCS প্রার্থী" },
       { quote: "ভুলের খাতাটা আমার সবচেয়ে প্রিয় ফিচার — যেখানে ভুল করি, সেখানেই আবার অনুশীলন। নম্বর বাড়ছে প্রতি সপ্তাহে।", name: "শিক্ষার্থীর নাম", role: "ব্যাংক চাকরি প্রার্থী" },
@@ -106,6 +108,8 @@ export const homeText = {
     footerExplore: "Explore",
     footerStudy: "Study",
     footerRights: "All rights reserved.",
+    footerPrivacy: "Privacy Policy",
+    footerTerms: "Terms of Use",
     stories: [
       { quote: "The Bangla grammar classes are simply outstanding — difficult topics explained so simply that sondhi and samas feel easy now.", name: "Student name", role: "BCS candidate" },
       { quote: "The mistake notebook is my favourite feature — I practise again exactly where I went wrong. My scores rise every week.", name: "Student name", role: "Bank job candidate" },

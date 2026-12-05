@@ -256,3 +256,52 @@ export async function getAdminOverview(): Promise<AdminOverview | null> {
 export function hasDuplicateOptions(options: string[]): boolean {
   return new Set(options).size !== options.length;
 }
+
+export type AuditLogEntry = {
+  id: number;
+  actorId: string | null;
+  actorEmail: string | null;
+  actorName: string | null;
+  action: string;
+  targetType: string;
+  targetId: string | null;
+  detail: string | null;
+  createdAt: string;
+};
+
+// The newest 100 audit rows (admin-only in the DB via RLS). Returns null
+// when the table is missing or unreadable, like the other admin readers.
+export async function listAuditLog(): Promise<AuditLogEntry[] | null> {
+  const client = await createAuthClient({ readOnly: true });
+  if (!client) return null;
+  const { data, error } = await client
+    .from("staff_audit_log")
+    .select("id, actor_id, actor_email, action, target_type, target_id, detail, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error || !data) return null;
+  const rows = data as unknown as {
+    id: number;
+    actor_id: string | null;
+    actor_email: string | null;
+    action: string;
+    target_type: string;
+    target_id: string | null;
+    detail: string | null;
+    created_at: string;
+  }[];
+  const names = await creatorNameMap([
+    ...new Set(rows.map((r) => r.actor_id).filter((v): v is string => !!v)),
+  ]);
+  return rows.map((row) => ({
+    id: row.id,
+    actorId: row.actor_id,
+    actorEmail: row.actor_email,
+    actorName: row.actor_id ? (names.get(row.actor_id) ?? null) : null,
+    action: row.action,
+    targetType: row.target_type,
+    targetId: row.target_id,
+    detail: row.detail,
+    createdAt: row.created_at,
+  }));
+}

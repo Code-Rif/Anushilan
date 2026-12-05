@@ -23,6 +23,7 @@ export default function StaffShell({
     { href: "/admin/approvals", label: "অনুমোদনের সারি", icon: IconCheck, exact: false },
     { href: "/admin/questions", label: "প্রশ্ন ব্যাংক", icon: IconNotebook, exact: false },
     { href: "/admin/users", label: "ব্যবহারকারী ও রোল", icon: IconBook, exact: false },
+    { href: "/admin/audit", label: "অডিট লগ", icon: IconLayers, exact: false },
     { href: "/studio/new", label: "নতুন প্রশ্ন তৈরি", icon: IconTarget, exact: false },
   ];
   const studioLinks = [

@@ -74,6 +74,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const t = studentText[language];
   const home = homeText[language];
   const title = path === "/login" ? t.login : path === "/register" ? t.register :
+    path === "/privacy" ? home.footerPrivacy : path === "/terms" ? home.footerTerms :
     path === "/dashboard" ? t.dashboard : path === "/practice" ? t.practiceNav :
     path.startsWith("/papers") ? t.papersNav :
     path === "/lessons" ? t.lessonsNav : path === "/notebook" ? t.notebookNav :
@@ -163,6 +164,10 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="frame footer-base">
           <span>© {year} {home.brand}</span>
+          <nav className="footer-legal" aria-label={language === "bn" ? "আইনি পেজ" : "Legal pages"}>
+            <Link href="/privacy" prefetch={false}>{home.footerPrivacy}</Link>
+            <Link href="/terms" prefetch={false}>{home.footerTerms}</Link>
+          </nav>
           <span>{home.footerRights}</span>
         </div>
       </footer>
