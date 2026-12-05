@@ -8,6 +8,8 @@ const dateFormat = new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeS
 const ACTION_LABELS: Record<string, string> = {
   approve: "প্রশ্ন অনুমোদন",
   reject: "প্রশ্ন বাতিল",
+  approve_bulk: "একসঙ্গে অনুমোদন",
+  reject_bulk: "একসঙ্গে বাতিল",
   set_role: "রোল পরিবর্তন",
   create_question: "নতুন প্রশ্ন",
   edit_question: "প্রশ্ন সম্পাদনা",

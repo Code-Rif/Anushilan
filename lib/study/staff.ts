@@ -122,7 +122,7 @@ export async function listPendingQuestions(): Promise<StaffQuestion[] | null> {
     .select(QUESTION_COLUMNS)
     .eq("status", "pending")
     .order("created_at", { ascending: true })
-    .limit(200);
+    .limit(1000);
   if (error || !data) return null;
   const rows = data as unknown as QuestionRowFull[];
   const [topics, creators] = await Promise.all([

@@ -64,6 +64,53 @@ export async function rejectQuestion(id: number): Promise<StaffActionResult> {
   return { ok: true };
 }
 
+export type BulkActionResult = StaffActionResult & { updated: number };
+
+// Bulk approve/reject for the approvals queue: only rows still pending are
+// touched, and `updated` counts the rows actually changed (read back via
+// .select), so the UI can report the real number. One audit entry per call.
+async function setStatusMany(
+  ids: number[],
+  status: "approved" | "rejected",
+): Promise<BulkActionResult> {
+  const ctx = await requireRole(["admin"]);
+  if (!ctx) return { ok: false, error: "forbidden", updated: 0 };
+  const unique = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))];
+  if (unique.length === 0) return { ok: true, updated: 0 };
+  const action = status === "approved" ? "approve_bulk" : "reject_bulk";
+  const describe = (updated: number, note?: string) => {
+    const shown = unique.slice(0, 5).join(", ");
+    const rest = unique.length > 5 ? ` +${unique.length - 5} more` : "";
+    return `status: pending → ${status} · ${updated} of ${unique.length} questions · ids: ${shown}${rest}${note ? ` · ${note}` : ""}`;
+  };
+  let updated = 0;
+  const CHUNK = 200;
+  for (let i = 0; i < unique.length; i += CHUNK) {
+    const chunk = unique.slice(i, i + CHUNK);
+    const { data, error } = await ctx.client
+      .from("questions")
+      .update({ status })
+      .in("id", chunk)
+      .eq("status", "pending")
+      .select("id");
+    if (error) {
+      if (updated > 0) await logAudit(ctx, action, "question", unique[0], describe(updated, "partial — later chunk failed"));
+      return { ok: false, error: "failed", updated };
+    }
+    updated += (data as { id: number }[] | null)?.length ?? 0;
+  }
+  if (updated > 0) await logAudit(ctx, action, "question", unique[0], describe(updated));
+  return { ok: true, updated };
+}
+
+export async function approveMany(ids: number[]): Promise<BulkActionResult> {
+  return setStatusMany(ids, "approved");
+}
+
+export async function rejectMany(ids: number[]): Promise<BulkActionResult> {
+  return setStatusMany(ids, "rejected");
+}
+
 export async function setUserRole(userId: string, role: string): Promise<StaffActionResult> {
   const ctx = await requireRole(["admin"]);
   if (!ctx) return { ok: false, error: "forbidden" };
