@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import type { LibrarySummary, TopicSummary } from "@/lib/study/data";
-import { useCopy } from "../site-shell";
-import { papersText } from "../papers-text";
+import { useCopy } from "../_components/site-shell";
+import { papersText } from "../_copy/papers-text";
 import "../study.css";
 
 export default function PracticeScreen({

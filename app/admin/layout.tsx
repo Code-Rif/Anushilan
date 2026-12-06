@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getMyStaffProfile } from "@/lib/study/staff";
-import StaffShell from "../staff-shell";
+import StaffShell from "../_components/staff-shell";
 
 export const metadata = { title: "অ্যাডমিন | অনুশীলন" };
 

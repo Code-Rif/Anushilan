@@ -6,7 +6,7 @@ import { logout } from "../auth/actions";
 import type { DashboardStats } from "@/lib/study/data";
 import { courseBySlug } from "@/lib/study/courses";
 import { lessons } from "@/lib/study/lessons";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import "../study.css";
 
 export default function StudentDashboard({

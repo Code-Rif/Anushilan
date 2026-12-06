@@ -5,10 +5,10 @@ import Link from "next/link";
 import type { CourseView } from "@/lib/study/course-data";
 import { lessons } from "@/lib/study/lessons";
 import { lessonVideos } from "@/lib/study/videos";
-import { IconBook, IconChart, IconNotebook, IconPlay, IconTarget } from "../../icons";
-import Reveal from "../../reveal";
-import { useCopy } from "../../site-shell";
-import { coursesText } from "../../courses-text";
+import { IconBook, IconChart, IconNotebook, IconPlay, IconTarget } from "../../_components/icons";
+import Reveal from "../../_components/reveal";
+import { useCopy } from "../../_components/site-shell";
+import { coursesText } from "../../_copy/courses-text";
 import EnrollButton from "./enroll-button";
 import "../../study.css";
 

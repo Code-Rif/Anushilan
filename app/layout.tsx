@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
-import SiteShell from "./site-shell";
+import SiteShell from "./_components/site-shell";
 
 const bengali = Noto_Sans_Bengali({
   subsets: ["bengali"],

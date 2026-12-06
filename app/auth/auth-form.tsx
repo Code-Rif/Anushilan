@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useActionState } from "react";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import { authenticate, type AuthMode } from "./actions";
 
 function LoginNotice() {

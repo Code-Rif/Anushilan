@@ -1,7 +1,7 @@
 "use client";
 
-import { legalText } from "./legal-text";
-import { useCopy } from "./site-shell";
+import { legalText } from "./_copy/legal-text";
+import { useCopy } from "./_components/site-shell";
 import "./study.css";
 
 export default function LegalScreen({ page }: { page: "privacy" | "terms" }) {

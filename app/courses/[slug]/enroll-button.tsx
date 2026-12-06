@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { enrollCourse } from "@/lib/study/actions";
-import { useCopy } from "../../site-shell";
-import { coursesText } from "../../courses-text";
+import { useCopy } from "../../_components/site-shell";
+import { coursesText } from "../../_copy/courses-text";
 
 export default function EnrollButton({ slug }: { slug: string }) {
   const { language } = useCopy();

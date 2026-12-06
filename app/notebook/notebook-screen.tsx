@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { NotebookEntry } from "@/lib/study/data";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import "../study.css";
 
 export default function NotebookScreen({ entries }: { entries: NotebookEntry[] }) {

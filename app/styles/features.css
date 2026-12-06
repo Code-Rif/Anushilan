@@ -1,0 +1,34 @@
+/* ---- Study features (practice, quiz, notebook, lessons, dashboard) ---- */
+.practice-main, .quiz-main { padding-block: 34px 64px; }
+.practice-main h1, .quiz-title { font-size: clamp(1.9rem, 4vw, 2.9rem); margin-bottom: 10px; }
+.practice-main section { margin-top: 34px; }
+.practice-intro { color: var(--muted); line-height: 1.8; max-width: 62ch; }
+.practice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 16px; }
+.practice-card { padding: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 10px; align-content: start; }
+.practice-card h3 { font-size: 1.08rem; font-weight: 660; line-height: 1.5; }
+.practice-card p { color: var(--muted); }
+.practice-card.is-featured { background: #e9eddd; border-color: #b9c4a4; }
+.practice-card .button { justify-self: start; margin-top: 4px; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+.video-frame { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: #111; display: block; }
+.quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; color: var(--muted); font-weight: 600; }
+.quiz-clock { font-variant-numeric: tabular-nums; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 4px 12px; }
+.quiz-progress { height: 8px; background: #e4e4d4; border-radius: 4px; margin-top: 12px; overflow: hidden; }
+.quiz-progress i { display: block; height: 100%; background: #31694e; transition: width .3s ease; }
+.answer-options.stack { grid-template-columns: 1fr; }
+.quiz-actions { display: flex; justify-content: space-between; gap: 14px; padding-bottom: 24px; flex-wrap: wrap; }
+.quiz-finish-early { margin-bottom: 18px; }
+.quiz-empty { color: var(--muted); margin-top: 16px; line-height: 1.8; }
+.quiz-result .sample-body { padding-bottom: 26px; }
+.quiz-score { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 720; margin-block: 8px 12px; }
+.quiz-review { margin-top: 36px; display: grid; gap: 16px; }
+.review-item { padding: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.review-item .question { font-size: 1.08rem; }
+.review-options { list-style: none; margin-top: 12px; display: grid; gap: 8px; }
+.review-options li { padding: 9px 13px; border: 1px solid var(--line); border-radius: 5px; line-height: 1.6; }
+.review-options li em { font-style: normal; font-weight: 650; }
+.review-options li.is-correct { background: #e0efdf; border-color: #31694e; }
+.review-options li.is-mine-wrong { background: #fbefe4; border-color: #b66c21; }
+.review-flag { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 4px; background: #f3f3ea; border: 1px solid var(--line); font-size: .85rem; font-weight: 620; }
+.review-explanation { margin-top: 10px; color: var(--muted); line-height: 1.75; }
+

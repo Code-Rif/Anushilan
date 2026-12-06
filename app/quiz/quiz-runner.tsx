@@ -12,7 +12,7 @@ import {
   statusCounts,
   type StatusCounts,
 } from "@/lib/study/quiz-core";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import "../study.css";
 
 type Phase = "taking" | "submitting" | "done";

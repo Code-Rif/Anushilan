@@ -1,0 +1,57 @@
+.home-main .hero {
+  color: #fff9e9;
+  background: #143e35;
+  border-color: #244c3f;
+  box-shadow: 0 8px 24px -15px #263e32a0;
+}
+.hero .hero-copy { position: relative; padding-block: clamp(34px, 5vw, 72px); }
+.hero .title-dot { color: #efa477; }
+.hero .hero-copy > p { color: #d5e4d6; }
+.hero .primary { background: #f7ca93; border-color: #f7ca93; color: #283b2f; }
+.hero .primary:hover { background: #ffdeb5; }
+.hero .text-link { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: #83aa91; }
+.hero .book-scene {
+  background-color: #e9dfbd;
+  background-image: linear-gradient(#987e4722 1px, transparent 1px),
+    linear-gradient(90deg,#987e4722 1px,transparent 1px),
+    radial-gradient(circle at 51% 45%,#fff6d9 0 37%,transparent 37.4%),
+    repeating-radial-gradient(circle at 51% 45%,transparent 0 32px,#8b79502b 33px,transparent 34px 51px);
+  background-size: 20px 20px, 20px 20px, auto, auto;
+}
+.book-scene:focus-visible { outline-offset: -6px; }
+.hero .workbook {
+  background: #a54634;
+  color: #fff5ce;
+  border-color: #743c29;
+  border-bottom-color: #dcbda0;
+  box-shadow: 2px 3px 0 #593c2a, 9px 18px 21px #443f3142;
+}
+.hero .book-spine { background: linear-gradient(90deg,#71372b,#9e4933 65%,#683324 86%,#df9e6e); }
+.hero .book-face { border-color: #e1ab8d; }
+.hero .cover-geometry { background: #853c2e; border-color: #e2ba91; }
+.hero .cover-geometry i:nth-child(2) { background: #ecc087; }
+.open-book-arrow { position: absolute; right: 16px; bottom: 16px; width: 36px; height: 36px; display: grid; place-items: center; background: var(--paper); color: var(--ink); border: 1px solid #adac96; border-radius: 50%; }
+.sample-card .sample-heading { background: #eff1e5; border-radius: 10px 10px 0 0; }
+.sample-card .subject-sign { background: #235747; color: #fff0c5; border-color: #235747; }
+.sample-card .answer-options label { background: #fcfbf5; }
+.sample-card .answer-options label:has(input:checked) { background: #e0efdf; border-color: #31694e; box-shadow: inset 3px 0 #31694e; }
+.discount-lab { margin: 0 0 24px; padding: clamp(16px, 3vw, 28px); background: #f2f2e7; border: 1px solid #d7d9c9; border-radius: 8px; }
+.discount-lab h3 { font-size: 1.16rem; font-weight: 700; margin-bottom: 14px; }
+.discount-control, .price-key { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.discount-control b, .price-key strong { font-variant-numeric: tabular-nums; }
+.discount-lab input { display: block; width: 100%; min-height: 44px; cursor: pointer; accent-color: #215840; }
+.price-strip { display: flex; height: 13px; overflow: hidden; border-radius: 3px; background: repeating-linear-gradient(120deg,#efbc7f 0 4px,#d59d60 4px 6px); }
+.price-strip i { display: block; background: #32624d; }
+.price-key { margin-top: 10px; font-size: .9rem; }
+.price-key strong { display: block; font-size: 1.15rem; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book-scene .workbook, .book-scene .pencil, .hero .primary { transition: translate .22s ease-out; }
+  .book-scene:hover .workbook, .book-scene:focus-visible .workbook { translate: -4px -8px; }
+  .book-scene:hover .pencil { translate: 4px 2px; }
+  .hero .primary:hover { translate: 0 -2px; }
+}
+@media (max-width: 650px) {
+  .hero .hero-copy { padding-block: 25px; }
+  .hero .open-book-arrow { right: 12px; bottom: 12px; }
+}
+

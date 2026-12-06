@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toggleLesson } from "@/lib/study/actions";
 import { lessonModules, lessons } from "@/lib/study/lessons";
 import { lessonVideos } from "@/lib/study/videos";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import "../study.css";
 
 export default function LessonList({

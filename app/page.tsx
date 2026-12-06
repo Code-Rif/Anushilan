@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getPracticeIndex } from "@/lib/study/data";
-import HomeScreen from "./home-screen";
-import HomeSections from "./home-sections";
+import HomeScreen from "./_components/home-screen";
+import HomeSections from "./_components/home-sections";
 
 export const metadata = {
   title: "অনুশীলন | সরকারি চাকরির প্রস্তুতি",

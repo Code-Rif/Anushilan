@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import type { PaperExamType, PaperSummary } from "@/lib/study/papers";
-import { IconClock, IconTarget } from "../icons";
-import Reveal from "../reveal";
-import { useCopy } from "../site-shell";
-import { papersText } from "../papers-text";
+import { IconClock, IconTarget } from "../_components/icons";
+import Reveal from "../_components/reveal";
+import { useCopy } from "../_components/site-shell";
+import { papersText } from "../_copy/papers-text";
 import "../study.css";
 
 const GROUPS: { type: PaperExamType; label: "groupBcs" | "groupBank" | "groupGovt" }[] = [

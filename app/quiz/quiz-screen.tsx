@@ -1,7 +1,7 @@
 "use client";
 
 import type { QuizData } from "@/lib/study/data";
-import { useCopy } from "../site-shell";
+import { useCopy } from "../_components/site-shell";
 import QuizRunner from "./quiz-runner";
 import "../study.css";
 
