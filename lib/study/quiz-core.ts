@@ -65,3 +65,64 @@ export function chunkIds(ids: number[], size: number): { offset: number; ids: nu
   }
   return sets;
 }
+
+// ---- Paginated runner (mockup v2, approved by Rif 2026-12-06) ----
+// The runner shows PAGE_SIZE questions per page and tracks, per question,
+// whether it has been answered, seen (its page was displayed) but left
+// unanswered, or never seen — the three states of the question map and the
+// pre-submit review screen.
+
+export const PAGE_SIZE = 10;
+
+// Number of pages needed for `total` questions.
+export function pageCount(total: number, size: number = PAGE_SIZE): number {
+  if (total <= 0) return 0;
+  return Math.ceil(total / size);
+}
+
+// Zero-based page a question index falls on.
+export function pageOf(index: number, size: number = PAGE_SIZE): number {
+  return Math.floor(index / size);
+}
+
+// Half-open [start, end) range of question indices shown on `page`;
+// the last page holds the remainder.
+export function pageRange(page: number, total: number, size: number = PAGE_SIZE): [number, number] {
+  const start = Math.min(Math.max(page, 0) * size, total);
+  const end = Math.min(start + size, total);
+  return [start, end];
+}
+
+export type QuestionStatus = "answered" | "seen" | "unseen";
+
+// Status of one question. An answer always wins over "seen": a question
+// answered on a page counts as answered even if the page somehow left the
+// seen set. Flags are independent of status and tracked separately.
+export function questionStatus(
+  index: number,
+  answers: readonly (number | null)[],
+  seenPages: ReadonlySet<number>,
+  size: number = PAGE_SIZE,
+): QuestionStatus {
+  if (answers[index] != null) return "answered";
+  return seenPages.has(pageOf(index, size)) ? "seen" : "unseen";
+}
+
+export type StatusCounts = { answered: number; seen: number; unseen: number; flagged: number };
+
+// Tallies for the review screen: how many questions sit in each state,
+// plus how many carry a mark-for-review flag.
+export function statusCounts(
+  total: number,
+  answers: readonly (number | null)[],
+  seenPages: ReadonlySet<number>,
+  flags: ReadonlySet<number>,
+  size: number = PAGE_SIZE,
+): StatusCounts {
+  const counts: StatusCounts = { answered: 0, seen: 0, unseen: 0, flagged: 0 };
+  for (let i = 0; i < total; i++) {
+    counts[questionStatus(i, answers, seenPages, size)] += 1;
+    if (flags.has(i)) counts.flagged += 1;
+  }
+  return counts;
+}
