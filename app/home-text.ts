@@ -34,6 +34,7 @@ export const homeText = {
       { title: "অগ্রগতির ড্যাশবোর্ড", desc: "কতটা অনুশীলন করলে, গড় নম্বর কত, কোথায় দুর্বল — সব আসল হিসাব, এক নজরে।" },
       { title: "প্রশ্ন লাইব্রেরি", desc: "লেকচার অনুযায়ী সাজানো প্রশ্নের সেট — ভিডিও ধরে ধরে অনুশীলনের জন্য।" },
       { title: "কুইক মিক্স", desc: "সব বিষয় মিলিয়ে ঝটপট রিভিশন — পরীক্ষার আগের শেষ ঝালাই।" },
+      { title: "বিগত বছরের প্রশ্নপত্র", desc: "৪৭, ৪৬ ও ৪৫তম BCS প্রিলিমিনারির পূর্ণ প্রশ্নপত্র — আসল পরীক্ষার প্রশ্নে নিজেকে যাচাই করো।" },
     ],
     stepsTitle: "কীভাবে কাজ করে",
     steps: [
@@ -93,6 +94,7 @@ export const homeText = {
       { title: "Progress dashboard", desc: "How much you practised, your average score, where you are weak — real numbers at a glance." },
       { title: "Question library", desc: "Question sets organised by lecture — practise along with the videos, step by step." },
       { title: "Quick Mix", desc: "A fast mixed revision across all topics — the final polish before the exam." },
+      { title: "Previous-Year Papers", desc: "Full 47th, 46th and 45th BCS preliminary papers — test yourself on the real exam questions." },
     ],
     stepsTitle: "How it works",
     steps: [
