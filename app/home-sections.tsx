@@ -14,11 +14,12 @@ import {
   IconPlay,
   IconRefresh,
   IconTarget,
+  IconTrophy,
 } from "./icons";
 import Reveal from "./reveal";
 import { useCopy } from "./site-shell";
 
-const FEATURE_ICONS = [IconTarget, IconNotebook, IconPlay, IconChart, IconLayers, IconBolt];
+const FEATURE_ICONS = [IconTarget, IconNotebook, IconPlay, IconChart, IconLayers, IconBolt, IconTrophy];
 const STEP_ICONS = [IconBook, IconTarget, IconRefresh];
 
 // What the platform offers — the existing features, presented as one grid.
