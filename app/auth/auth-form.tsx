@@ -9,7 +9,8 @@ import { authenticate, type AuthMode } from "./actions";
 function LoginNotice() {
   const { t } = useCopy();
   const notice = useSearchParams().get("notice");
-  const message = notice === "confirmation" ? t.confirmation : notice === "unavailable" ? t.errors.unavailable : null;
+  const message = notice === "confirmation" ? t.confirmation : notice === "unavailable" ? t.errors.unavailable
+    : notice === "password-reset" ? t.passwordChanged : null;
   return message && <p className="notice" role="alert">{message}</p>;
 }
 
@@ -44,6 +45,7 @@ export default function AuthForm({ mode }: { mode: AuthMode }) {
             {!state.issue && !register && <Suspense fallback={null}><LoginNotice /></Suspense>}
             <button className="button primary" disabled={pending}>{pending ? t.pending : title}<span aria-hidden="true">→</span></button>
           </form>
+          {!register && <p className="form-switch"><Link href="/forgot-password">{t.forgotPassword}</Link></p>}
           <p className="form-switch">{register ? t.haveAccount : t.needAccount}{" "}
             <Link href={register ? "/login" : "/register"}>{register ? t.login : t.register}</Link></p>
         </>
