@@ -21,7 +21,11 @@ export default function PaperDetail({
   const groupLabel =
     paper.examType === "bcs" ? c.groupBcs : paper.examType === "bank" ? c.groupBank : c.groupGovt;
   const ready = paper.approvedCount > 0;
-  const partial = ready && paper.approvedCount < paper.questionCount;
+  // Partial only while review is still running. With nothing pending,
+  // the approved set is the paper's final form and is presented as its
+  // question count.
+  const partial = ready && paper.pendingCount > 0;
+  const displayCount = partial || !ready ? paper.questionCount : paper.approvedCount;
   const attempted = paper.attemptedIds?.length ?? 0;
   const percent =
     signedIn && paper.approvedCount > 0 ? Math.round((attempted / paper.approvedCount) * 100) : 0;
@@ -38,7 +42,7 @@ export default function PaperDetail({
           <h1>{paper.title}</h1>
           <div className="detail-meta">
             <span>
-              <IconTarget /> {format.format(paper.questionCount)}
+              <IconTarget /> {format.format(displayCount)}
               {c.questionsWord}
             </span>
             <span>
@@ -79,17 +83,19 @@ export default function PaperDetail({
             <div>
               <dt>{c.totalLabel}</dt>
               <dd>
-                {format.format(paper.questionCount)}
+                {format.format(displayCount)}
                 {c.questionsWord}
               </dd>
             </div>
-            <div>
-              <dt>{c.approvedLabel}</dt>
-              <dd>
-                {format.format(paper.approvedCount)}
-                {c.questionsWord}
-              </dd>
-            </div>
+            {partial && (
+              <div>
+                <dt>{c.approvedLabel}</dt>
+                <dd>
+                  {format.format(paper.approvedCount)}
+                  {c.questionsWord}
+                </dd>
+              </div>
+            )}
             <div>
               <dt>{c.durationLabel}</dt>
               <dd>

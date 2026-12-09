@@ -52,21 +52,25 @@ export function BookMark() {
 // navigations and re-checked whenever the path changes (login/logout move
 // the path, so the header follows).
 let cachedAuthEmail: string | null | undefined;
+let cachedAuthRole: string | null | undefined;
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   const language = useSyncExternalStore(subscribe, readLanguage, () => "bn" as const);
   const path = usePathname();
   const [authEmail, setAuthEmail] = useState<string | null | undefined>(cachedAuthEmail);
+  const [authRole, setAuthRole] = useState<string | null | undefined>(cachedAuthRole);
   const [, logoutAction] = useActionState(logout, undefined);
 
   useEffect(() => {
     let live = true;
     fetch("/auth/me", { cache: "no-store" })
       .then((response) => response.json())
-      .then((data: { email?: string | null }) => {
+      .then((data: { email?: string | null; role?: string | null }) => {
         if (!live) return;
         cachedAuthEmail = data.email ?? null;
+        cachedAuthRole = data.role ?? null;
         setAuthEmail(cachedAuthEmail);
+        setAuthRole(cachedAuthRole);
       })
       .catch(() => {});
     return () => { live = false; };
@@ -132,9 +136,17 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
             ))}
           </div>
           {authEmail ? (
-            <form action={logoutAction}>
-              <button type="submit" className="top-login">{t.logout}</button>
-            </form>
+            <>
+              {authRole === "admin" && (
+                <Link href="/admin" prefetch={false} className="top-login">{t.adminNav}</Link>
+              )}
+              {authRole === "instructor" && (
+                <Link href="/studio" prefetch={false} className="top-login">{t.studioNav}</Link>
+              )}
+              <form action={logoutAction}>
+                <button type="submit" className="top-login">{t.logout}</button>
+              </form>
+            </>
           ) : path !== "/dashboard" && (
             <Link href={path === "/login" ? "/register" : "/login"} className="top-login">
               {path === "/login" ? t.register : t.login}<span aria-hidden="true">↗</span>

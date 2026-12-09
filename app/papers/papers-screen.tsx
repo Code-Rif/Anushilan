@@ -38,8 +38,11 @@ export default function PapersScreen({ papers }: { papers: PaperSummary[] }) {
               <h2>{c[label]}</h2>
               <div className="course-grid">
                 {group.map((paper, i) => {
-                  const ready = paper.approvedCount >= paper.questionCount;
                   const none = paper.approvedCount === 0;
+                  // Final once nothing is pending review — the approved
+                  // set is then the whole paper, however many were
+                  // rejected as defective on the way.
+                  const ready = !none && paper.pendingCount === 0;
                   return (
                     <Reveal key={paper.slug} delay={i * 70}>
                       <article className="course-card paper-card">
@@ -57,7 +60,7 @@ export default function PapersScreen({ papers }: { papers: PaperSummary[] }) {
                             <li>
                               {ready ? (
                                 <>
-                                  {format.format(paper.questionCount)}
+                                  {format.format(paper.approvedCount)}
                                   {c.questionsWord}
                                 </>
                               ) : (

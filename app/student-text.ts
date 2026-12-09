@@ -1,7 +1,7 @@
 export const studentText = {
   bn: {
     home: "প্রচ্ছদ", practice: "নমুনা প্রশ্ন", login: "লগইন", register: "অ্যাকাউন্ট খোলো",
-    dashboard: "ড্যাশবোর্ড", logout: "লগআউট", trySample: "নমুনা প্রশ্ন চেষ্টা করো",
+    dashboard: "ড্যাশবোর্ড", logout: "লগআউট", adminNav: "অ্যাডমিন", studioNav: "স্টুডিও", trySample: "নমুনা প্রশ্ন চেষ্টা করো",
     studyBook: "অনুশীলন খাতা", math: "গণিত", discount: "শতকরা ও ছাড়",
     choose: "একটি উত্তর বেছে নাও", correct: "ঠিক ধরেছ!", incorrect: "আবার হিসাব করে দেখো।",
     loginIntro: "তোমার প্রস্তুতির খাতায় ফিরে আসো।", registerIntro: "তোমার প্রস্তুতি শুরু করতে একটি শিক্ষার্থী অ্যাকাউন্ট খোলো।",
@@ -57,7 +57,7 @@ export const studentText = {
   },
   en: {
     home: "Home", practice: "Sample question", login: "Log in", register: "Create an account",
-    dashboard: "Dashboard", logout: "Log out", trySample: "Try the sample question",
+    dashboard: "Dashboard", logout: "Log out", adminNav: "Admin", studioNav: "Studio", trySample: "Try the sample question",
     studyBook: "Practice book", math: "Mathematics", discount: "Percentages & discounts",
     choose: "Choose an answer", correct: "That’s right!", incorrect: "Take another look at the calculation.",
     loginIntro: "Return to your study dashboard.", registerIntro: "Create a student account to start your preparation.",
