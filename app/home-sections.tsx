@@ -322,6 +322,28 @@ export default function HomeSections({
               </div>
             </div>
           </Link>
+          <Link className="path-card" href="/petrobangla">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              className="path-banner"
+              src="/images/study-hero.webp"
+              alt=""
+              width={880}
+              height={495}
+              loading="lazy"
+            />
+            <div className="path-body">
+              <span className="path-cat">{home.petroCat}</span>
+              <h3>{home.petroTitle}</h3>
+              <p>{home.petroDesc}</p>
+              <div className="path-foot">
+                <span>{home.petroLink}</span>
+                <span className="path-go">
+                  <IconArrow />
+                </span>
+              </div>
+            </div>
+          </Link>
         </div>
       </section>
       <Features />

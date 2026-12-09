@@ -102,7 +102,13 @@ export default function CourseDetail({
             <h2>{c.syllabusTitle}</h2>
           </Reveal>
           {view.lectures.map((lecture) => (
-            <details key={lecture.n} className="mod" open={lecture.n === 1}>
+            <div key={lecture.n} className="mod-wrap">
+            {lecture.section && (
+              <h3 className="syllabus-section">
+                {language === "bn" ? lecture.section.bn : lecture.section.en}
+              </h3>
+            )}
+            <details className="mod" open={lecture.n === 1}>
               <summary>
                 <span className="chev" aria-hidden="true">
                   ›
@@ -152,6 +158,7 @@ export default function CourseDetail({
                 </div>
               )}
             </details>
+            </div>
           ))}
 
           {view.librarySets.length > 0 && (

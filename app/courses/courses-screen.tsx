@@ -20,7 +20,7 @@ export type CourseCardData = {
 };
 
 const SERVICE_ICONS = [IconPlay, IconBook, IconTarget, IconNotebook, IconChart];
-const FILTERS = ["all", "bank", "bcs", "starter"] as const;
+const FILTERS = ["all", "bank", "bcs", "starter", "petrobangla"] as const;
 
 export default function CoursesScreen({ cards }: { cards: CourseCardData[] }) {
   const { language } = useCopy();
@@ -32,6 +32,7 @@ export default function CoursesScreen({ cards }: { cards: CourseCardData[] }) {
     bank: c.filterBank,
     bcs: c.filterBcs,
     starter: c.filterStarter,
+    petrobangla: c.filterPetro,
   } as const;
 
   return (

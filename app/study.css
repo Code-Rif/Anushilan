@@ -372,3 +372,31 @@
 @media (max-width: 860px) {
   .paper-facts { order: 2; }
 }
+
+/* ——— Petrobangla explainer (/petrobangla) + course track sections ——— */
+.petro-main { padding-bottom: 56px; }
+.petro-block { margin-top: 38px; }
+.petro-block > h2 { font-size: 1.45rem; margin-bottom: 14px; }
+.petro-facts-card { background: #143e35; border-radius: 18px; padding: 24px; }
+.petro-facts-card dl { display: grid; gap: 14px; }
+.petro-facts-card dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; border-bottom: 1px dashed rgba(255, 255, 255, .16); padding-bottom: 11px; }
+.petro-facts-card dl > div:last-child { border-bottom: none; padding-bottom: 0; }
+.petro-facts-card dt { color: #bcd2c2; font-size: .92rem; font-weight: 600; }
+.petro-facts-card dd { font-size: 1.12rem; font-weight: 700; color: #fdf6ea; text-align: right; }
+.petro-facts-card .petro-note-inline { color: #d9e6dc; margin-top: 16px; }
+.petro-note-inline { color: #50665b; line-height: 1.7; margin-top: 14px; max-width: 68ch; }
+.petro-table td { line-height: 1.6; }
+.petro-list { margin-top: 4px; }
+.petro-source { color: #50665b; font-size: .9rem; margin-top: 10px; }
+.petro-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.petro-mini { background: #fffef9; border: 1px solid #e7dfc9; border-radius: 16px; padding: 20px 22px; }
+.petro-mini h3 { font-size: 1.05rem; margin-bottom: 10px; color: #143e35; }
+.petro-caution { color: #7a4a12; background: rgba(233, 181, 88, .14); border: 1px solid rgba(233, 181, 88, .55); border-radius: 12px; padding: 14px 18px; line-height: 1.75; max-width: 72ch; }
+.petro-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.petro-actions .button svg { width: 19px; height: 19px; }
+.syllabus-section { font-size: 1.18rem; color: #143e35; margin: 26px 0 12px; padding-left: 12px; border-left: 4px solid #e9b558; }
+.mod-wrap:first-child .syllabus-section { margin-top: 6px; }
+@media (max-width: 860px) {
+  .petro-cols { grid-template-columns: 1fr; }
+}
+.petro-main .learn-list li { color: #2c463a; }

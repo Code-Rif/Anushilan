@@ -81,6 +81,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
     path === "/privacy" ? home.footerPrivacy : path === "/terms" ? home.footerTerms :
     path === "/dashboard" ? t.dashboard : path === "/practice" ? t.practiceNav :
     path.startsWith("/papers") ? t.papersNav :
+    path === "/petrobangla" ? t.petroNav :
     path === "/lessons" ? t.lessonsNav : path === "/notebook" ? t.notebookNav :
     path.startsWith("/quiz") ? t.practiceNav : home.title;
 
@@ -124,6 +125,7 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
           <Link href="/practice" prefetch={false} aria-current={path === "/practice" ? "page" : undefined}><IconTarget className="nav-ic" />{t.practiceNav}</Link>
           <Link href="/courses" prefetch={false} aria-current={path.startsWith("/courses") ? "page" : undefined}><IconLayers className="nav-ic" />{t.coursesNav}</Link>
           <Link href="/papers" prefetch={false} aria-current={path.startsWith("/papers") ? "page" : undefined}><IconRefresh className="nav-ic" />{t.papersNav}</Link>
+          <Link href="/petrobangla" prefetch={false} aria-current={path === "/petrobangla" ? "page" : undefined}><IconBolt className="nav-ic" />{t.petroNav}</Link>
           <Link href="/lessons" prefetch={false} aria-current={path === "/lessons" ? "page" : undefined}><IconBook className="nav-ic" />{t.lessonsNav}</Link>
           <Link href="/notebook" prefetch={false} aria-current={path === "/notebook" ? "page" : undefined}><IconNotebook className="nav-ic" />{t.notebookNav}</Link>
           <Link href="/dashboard" prefetch={false} aria-current={path === "/dashboard" ? "page" : undefined}><IconChart className="nav-ic" />{t.dashboard}</Link>

@@ -32,6 +32,7 @@ export type LectureView = {
   titleEn: string;
   sets: SetView[];
   videoN?: number;
+  section?: { bn: string; en: string };
 };
 
 export type CourseView = {
@@ -93,7 +94,7 @@ async function lectureView(
       sets.push(...(await topicSets(topicId, name, attempted)));
     }
   }
-  return { n: lecture.n, titleBn: lecture.titleBn, titleEn: lecture.titleEn, sets, videoN: lecture.videoN };
+  return { n: lecture.n, titleBn: lecture.titleBn, titleEn: lecture.titleEn, sets, videoN: lecture.videoN, section: lecture.section };
 }
 
 export async function getCourseView(
