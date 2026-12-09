@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CourseView } from "@/lib/study/course-data";
+import { courseVideoCount } from "@/lib/study/courses";
 import { lessons } from "@/lib/study/lessons";
-import { lessonVideos } from "@/lib/study/videos";
 import { IconBook, IconChart, IconNotebook, IconPlay, IconTarget } from "../../icons";
 import Reveal from "../../reveal";
 import { useCopy } from "../../site-shell";
@@ -23,6 +23,7 @@ export default function CourseDetail({
   const c = coursesText[language];
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
   const { course } = view;
+  const videoCount = courseVideoCount(course);
   const percent = view.totalUnits > 0 ? Math.round((view.doneUnits / view.totalUnits) * 100) : 0;
 
   return (
@@ -43,10 +44,12 @@ export default function CourseDetail({
                 {c.lessonsWord}
               </span>
             )}
-            <span>
-              <IconPlay /> {format.format(lessonVideos.length)}
-              {c.videosWord}
-            </span>
+            {videoCount > 0 && (
+              <span>
+                <IconPlay /> {format.format(videoCount)}
+                {c.videosWord}
+              </span>
+            )}
             <span>
               <IconTarget /> {format.format(view.totalSets)}
               {c.setsWord} · {format.format(view.totalQuestions)}
@@ -213,10 +216,12 @@ export default function CourseDetail({
                 {c.lessonsWord}
               </li>
             )}
-            <li>
-              <IconPlay /> {format.format(lessonVideos.length)}
-              {c.videosWord}
-            </li>
+            {videoCount > 0 && (
+              <li>
+                <IconPlay /> {format.format(videoCount)}
+                {c.videosWord}
+              </li>
+            )}
             <li>
               <IconTarget /> {format.format(view.totalSets)}
               {c.setsWord} · {format.format(view.totalQuestions)}

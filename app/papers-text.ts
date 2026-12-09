@@ -3,7 +3,7 @@ export const papersText = {
   bn: {
     archiveTitle: "প্রশ্ন আর্কাইভ",
     archiveIntro:
-      "বিগত বছরের আসল পরীক্ষার প্রশ্নপত্র — পুরো পেপার এক বসায় অনুশীলন করো। টপিক কুইজের মতো ২৫টি করে ভাগ করা নয়; আসল পরীক্ষার মতোই পুরো পেপার একসাথে।",
+      "বিগত বছরের আসল পরীক্ষার প্রশ্নপত্র — পুরো পেপার এক বসায় অনুশীলন করো। টপিক কুইজের মতো ৩০টি করে ভাগ করা নয়; আসল পরীক্ষার মতোই পুরো পেপার একসাথে।",
     groupBcs: "BCS প্রিলিমিনারি",
     groupBank: "ব্যাংক নিয়োগ",
     groupGovt: "সরকারি নিয়োগ",
@@ -43,7 +43,7 @@ export const papersText = {
   en: {
     archiveTitle: "Question Archive",
     archiveIntro:
-      "Real previous-year exam papers — sit a whole paper in one go. Unlike topic quizzes, papers are not split into sets of 25; you practise the full paper just like the real exam.",
+      "Real previous-year exam papers — sit a whole paper in one go. Unlike topic quizzes, papers are not split into sets of 30; you practise the full paper just like the real exam.",
     groupBcs: "BCS Preliminary",
     groupBank: "Bank Recruitment",
     groupGovt: "Government Recruitment",

@@ -1,3 +1,5 @@
+import { lessonVideos } from "./videos";
+
 // Course definitions for /courses. Courses are curated views over the
 // existing content (topics, lessons, videos) — no separate content tables.
 // The Bangla grammar lectures follow the serial Rif approved (P2A-style
@@ -127,4 +129,13 @@ export const COURSES: CourseDef[] = [
 
 export function courseBySlug(slug: string): CourseDef | null {
   return COURSES.find((c) => c.slug === slug) ?? null;
+}
+
+// How many video lectures are actually wired into THIS course — the count
+// of its lectures whose videoN resolves to a real entry in videos.ts. This
+// is the only video count a course page may claim; the site-wide total
+// (lessonVideos.length) belongs on site-wide surfaces only.
+export function courseVideoCount(course: CourseDef): number {
+  const known = new Set(lessonVideos.map((v) => v.n));
+  return course.lectures.filter((l) => l.videoN !== undefined && known.has(l.videoN)).length;
 }

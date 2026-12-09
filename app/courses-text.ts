@@ -2,7 +2,7 @@
 export const coursesText = {
   bn: {
     catalogueTitle: "কোর্সসমূহ",
-    catalogueIntro: "পরীক্ষা অনুযায়ী সাজানো পূর্ণাঙ্গ কোর্স — পাঠ, ভিডিও আর কুইজ ধাপে ধাপে, নিজের গতিতে। প্রতিটি কুইজ সেটে সর্বোচ্চ ২৫টি প্রশ্ন।",
+    catalogueIntro: "পরীক্ষা অনুযায়ী সাজানো পূর্ণাঙ্গ কোর্স — পাঠ, ভিডিও আর কুইজ ধাপে ধাপে, নিজের গতিতে। প্রতিটি কুইজ সেটে সর্বোচ্চ ৩০টি প্রশ্ন।",
     filterAll: "সব কোর্স",
     filterBank: "ব্যাংক",
     filterBcs: "BCS",
@@ -51,7 +51,7 @@ export const coursesText = {
   },
   en: {
     catalogueTitle: "Courses",
-    catalogueIntro: "Complete courses organised by exam — lessons, videos and quizzes step by step, at your own pace. Every quiz set holds at most 25 questions.",
+    catalogueIntro: "Complete courses organised by exam — lessons, videos and quizzes step by step, at your own pace. Every quiz set holds at most 30 questions.",
     filterAll: "All courses",
     filterBank: "Bank",
     filterBcs: "BCS",

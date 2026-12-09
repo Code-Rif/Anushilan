@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { LibrarySummary, TopicSummary } from "@/lib/study/data";
+import { SET_SIZE } from "@/lib/study/quiz-core";
 import { useCopy } from "../site-shell";
 import { papersText } from "../papers-text";
 import "../study.css";
@@ -25,7 +26,7 @@ export default function PracticeScreen({
         <h2 id="topics-heading">{t.topicsHeading}</h2>
         <div className="practice-grid">
           {topics.map((topic) => {
-            const sets = Math.max(1, Math.ceil(topic.count / 25));
+            const sets = Math.max(1, Math.ceil(topic.count / SET_SIZE));
             return (
               <article key={topic.id} className="practice-card">
                 <h3>{topic.name}</h3>
@@ -64,7 +65,7 @@ export default function PracticeScreen({
         <h2 id="library-heading">{t.libraryHeading}</h2>
         <div className="practice-grid">
           {library.map((entry) => {
-            const sets = Math.max(1, Math.ceil(entry.count / 25));
+            const sets = Math.max(1, Math.ceil(entry.count / SET_SIZE));
             return (
               <article key={entry.slug} className="practice-card">
                 <h3>{entry.group}</h3>

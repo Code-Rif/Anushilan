@@ -55,6 +55,14 @@ export function gradeAttempt(
   return { review, correct, total: review.length };
 }
 
+// The one set size for topic and library quizzes — Rif's rule (2026-12-04,
+// revised 2026-12-05): no set may contain more than 30 questions. It lives
+// here, in the pure module, so every consumer — server set builders, quiz
+// pages and the client practice screen — reads the same constant and the
+// counts can never drift apart again. (Full exam papers and standalone
+// sets that arrive whole are exempt — see data.ts loadPaperQuiz.)
+export const SET_SIZE = 30;
+
 // Split question ids into consecutive sets of at most `size`, each with the
 // offset it starts at. This is Rif's ≤30 rule (2026-12-05) as a pure
 // function: no set may ever exceed the size.

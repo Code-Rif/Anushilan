@@ -1,7 +1,7 @@
 import "server-only";
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
-import { chunkIds } from "./quiz-core";
+import { SET_SIZE, chunkIds } from "./quiz-core";
 
 // Read models for the study features (practice index, quizzes, notebook,
 // lessons, dashboard). All access goes through the server Supabase client;
@@ -182,7 +182,9 @@ async function fetchQuestions(filter: {
 // contain more than 30 questions. Bigger topics and library groups are
 // served in parts of at most SET_SIZE. Full exam papers and standalone
 // sets that arrive whole (no topic split) are exempt — see loadPaperQuiz.
-export const SET_SIZE = 30;
+// SET_SIZE itself is defined once in quiz-core.ts and re-exported here so
+// existing imports from this module keep working.
+export { SET_SIZE };
 
 export type QuizSlice = { offset: number; limit: number; suffix: string };
 

@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import type { CourseDef } from "@/lib/study/courses";
+import { courseVideoCount, type CourseDef } from "@/lib/study/courses";
 import { lessons } from "@/lib/study/lessons";
-import { lessonVideos } from "@/lib/study/videos";
 import { IconBook, IconChart, IconNotebook, IconPlay, IconTarget } from "../icons";
 import Reveal from "../reveal";
 import { useCopy } from "../site-shell";
@@ -59,6 +58,7 @@ export default function CoursesScreen({ cards }: { cards: CourseCardData[] }) {
           .filter((card) => filter === "all" || card.course.category === filter)
           .map((card, i) => {
             const course = card.course;
+            const videoCount = courseVideoCount(course);
             const percent =
               card.totalSets > 0 ? Math.round((card.doneSets / card.totalSets) * 100) : 0;
             return (
@@ -77,7 +77,9 @@ export default function CoursesScreen({ cards }: { cards: CourseCardData[] }) {
                       {course.includeLessons && (
                         <li>{format.format(lessons.length)}{c.lessonsWord}</li>
                       )}
-                      <li>{format.format(lessonVideos.length)}{c.videosWord}</li>
+                      {videoCount > 0 && (
+                        <li>{format.format(videoCount)}{c.videosWord}</li>
+                      )}
                       <li>
                         {format.format(card.totalSets)}{c.setsWord} · {format.format(card.totalQuestions)}
                         {c.questionsWord}
