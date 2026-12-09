@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PAGE_SIZE,
+  TOPIC_FOCUS_MIN_ANSWERS,
   chunkIds,
   gradeAttempt,
   pageCount,
@@ -9,7 +10,9 @@ import {
   questionStatus,
   statusCounts,
   toOptions,
+  topicFocus,
   type QuestionRowLike,
+  type TopicAnswerLike,
 } from "./quiz-core";
 
 const row = (id: number, correct_index: number, extra: Partial<QuestionRowLike> = {}): QuestionRowLike => ({
@@ -192,5 +195,93 @@ describe("question status (answered / seen / unseen)", () => {
   it("counts a fresh quiz as page 1 seen, everything else unseen", () => {
     const counts = statusCounts(30, blanks(30), new Set([0]), new Set());
     expect(counts).toEqual({ answered: 0, seen: 10, unseen: 20, flagged: 0 });
+  });
+});
+
+describe("topicFocus (weak-topic accuracy)", () => {
+  // `total` answered rows for a topic, `correct` of them right. Rows are
+  // flat answer records — pooling across sittings is just feeding the
+  // rows of several attempts into one call.
+  const answers = (topicId: number, total: number, correct: number): TopicAnswerLike[] => [
+    ...Array.from({ length: correct }, () => ({ topicId, selected: 0, isCorrect: true })),
+    ...Array.from({ length: total - correct }, () => ({ topicId, selected: 1, isCorrect: false })),
+  ];
+
+  it("fixes the percentage threshold at 10 answered", () => {
+    expect(TOPIC_FOCUS_MIN_ANSWERS).toBe(10);
+  });
+
+  it("pools answers across sittings into one per-topic percentage", () => {
+    const focus = topicFocus([...answers(1, 6, 3), ...answers(1, 6, 3), ...answers(2, 10, 9)]);
+    expect(focus.ranked).toEqual([
+      { topicId: 1, answered: 12, correct: 6, percent: 50 },
+      { topicId: 2, answered: 10, correct: 9, percent: 90 },
+    ]);
+    expect(focus.learning).toEqual([]);
+  });
+
+  it("excludes skipped answers entirely — neither answered nor correct", () => {
+    const focus = topicFocus([
+      ...answers(1, 10, 5),
+      { topicId: 1, selected: null, isCorrect: false },
+      // Defensive: a skipped row must never count even if a stray
+      // is_correct flag says otherwise.
+      { topicId: 1, selected: null, isCorrect: true },
+      { topicId: 2, selected: null, isCorrect: false },
+    ]);
+    expect(focus.ranked).toEqual([{ topicId: 1, answered: 10, correct: 5, percent: 50 }]);
+    expect(focus.learning).toEqual([]);
+  });
+
+  it("ignores answers whose question has no topic (library questions)", () => {
+    const focus = topicFocus([
+      { topicId: null, selected: 0, isCorrect: true },
+      ...answers(3, 10, 10),
+    ]);
+    expect(focus.ranked).toEqual([{ topicId: 3, answered: 10, correct: 10, percent: 100 }]);
+  });
+
+  it("shows no percentage below 10 answered — the topic lands in the learning list", () => {
+    const focus = topicFocus([...answers(1, 9, 0), ...answers(2, 10, 10)]);
+    expect(focus.learning).toEqual([{ topicId: 1, answered: 9, correct: 0, percent: null }]);
+    expect(focus.ranked.map((entry) => entry.topicId)).toEqual([2]);
+    expect(focus.spotlight.map((entry) => entry.topicId)).toEqual([2]);
+  });
+
+  it("counts exactly 10 answered as enough for a percentage", () => {
+    const focus = topicFocus(answers(1, 10, 1));
+    expect(focus.ranked).toEqual([{ topicId: 1, answered: 10, correct: 1, percent: 10 }]);
+    expect(focus.learning).toEqual([]);
+  });
+
+  it("ranks weakest first and spotlights at most the three weakest", () => {
+    const focus = topicFocus([
+      ...answers(1, 10, 8), // 80%
+      ...answers(2, 10, 3), // 30%
+      ...answers(3, 10, 5), // 50%
+      ...answers(4, 10, 1), // 10%
+    ]);
+    expect(focus.ranked.map((entry) => entry.topicId)).toEqual([4, 2, 3, 1]);
+    expect(focus.spotlight.map((entry) => entry.topicId)).toEqual([4, 2, 3]);
+  });
+
+  it("breaks percentage ties by more answered first, then topic id", () => {
+    const focus = topicFocus([...answers(5, 20, 10), ...answers(6, 10, 5), ...answers(7, 20, 10)]);
+    expect(focus.ranked.map((entry) => entry.topicId)).toEqual([5, 7, 6]);
+  });
+
+  it("rounds the pooled percentage", () => {
+    const focus = topicFocus(answers(1, 12, 4));
+    expect(focus.ranked[0].percent).toBe(33);
+  });
+
+  it("orders the learning list by most answered first", () => {
+    const focus = topicFocus([...answers(1, 3, 1), ...answers(2, 7, 2), ...answers(3, 5, 5)]);
+    expect(focus.learning.map((entry) => entry.topicId)).toEqual([2, 3, 1]);
+    expect(focus.learning.every((entry) => entry.percent === null)).toBe(true);
+  });
+
+  it("returns empty lists when there is nothing to count", () => {
+    expect(topicFocus([])).toEqual({ spotlight: [], ranked: [], learning: [] });
   });
 });

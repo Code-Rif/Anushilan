@@ -143,3 +143,70 @@ export function statusCounts(
   }
   return counts;
 }
+
+// ---- Weak-topic focus (dashboard "যেখানে নজর দাও", panel verdict 2026-12-08) ----
+// Pooled per-topic accuracy over ALL of a user's saved attempts: an answer
+// counts toward the topic of its question, whatever mode the sitting was
+// (topic, subject, library or paper — paper answers carry their questions'
+// own topics). Skipped answers (selected null) are excluded entirely: they
+// are neither "answered" nor "correct". A topic earns a percentage only
+// once the user has answered at least TOPIC_FOCUS_MIN_ANSWERS of its
+// questions; below that the dashboard shows the count alone, never a
+// misleading percentage built on two or three answers.
+
+export type TopicAnswerLike = {
+  topicId: number | null;
+  selected: number | null;
+  isCorrect: boolean;
+};
+
+export type TopicAccuracy = {
+  topicId: number;
+  answered: number;
+  correct: number;
+  // null while the topic is below the minimum-answers threshold.
+  percent: number | null;
+};
+
+export type TopicFocus = {
+  // The up-to-three weakest topics that have a percentage, weakest first.
+  spotlight: TopicAccuracy[];
+  // Every topic with a percentage, weakest first.
+  ranked: TopicAccuracy[];
+  // Topics answered but still below the threshold (count only).
+  learning: TopicAccuracy[];
+};
+
+export const TOPIC_FOCUS_MIN_ANSWERS = 10;
+
+export function topicFocus(rows: TopicAnswerLike[]): TopicFocus {
+  const byTopic = new Map<number, { answered: number; correct: number }>();
+  for (const row of rows) {
+    if (row.topicId === null || row.selected === null) continue;
+    const entry = byTopic.get(row.topicId) ?? { answered: 0, correct: 0 };
+    entry.answered += 1;
+    if (row.isCorrect) entry.correct += 1;
+    byTopic.set(row.topicId, entry);
+  }
+  const all: TopicAccuracy[] = [...byTopic.entries()].map(([topicId, entry]) => ({
+    topicId,
+    answered: entry.answered,
+    correct: entry.correct,
+    percent:
+      entry.answered >= TOPIC_FOCUS_MIN_ANSWERS
+        ? Math.round((entry.correct / entry.answered) * 100)
+        : null,
+  }));
+  const ranked = all
+    .filter((entry) => entry.percent !== null)
+    .sort(
+      (a, b) =>
+        (a.percent as number) - (b.percent as number) ||
+        b.answered - a.answered ||
+        a.topicId - b.topicId,
+    );
+  const learning = all
+    .filter((entry) => entry.percent === null)
+    .sort((a, b) => b.answered - a.answered || a.topicId - b.topicId);
+  return { spotlight: ranked.slice(0, 3), ranked, learning };
+}

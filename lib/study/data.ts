@@ -1,7 +1,7 @@
 import "server-only";
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
-import { SET_SIZE, chunkIds } from "./quiz-core";
+import { SET_SIZE, chunkIds, topicFocus, type TopicAccuracy } from "./quiz-core";
 import { SUBJECTS, SUBJECT_MIN_QUESTIONS, subjectForSlug, subjectName } from "./subjects";
 
 // Read models for the study features (practice index, quizzes, notebook,
@@ -658,6 +658,76 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
       total: a.total_questions,
       createdAt: a.created_at,
     })),
+  };
+}
+
+export type TopicFocusEntry = TopicAccuracy & { name: string };
+
+export type DashboardTopicFocus = {
+  spotlight: TopicFocusEntry[];
+  ranked: TopicFocusEntry[];
+  learning: TopicFocusEntry[];
+};
+
+// Weak-topic focus for the dashboard (panel verdict 2026-12-08): pooled
+// per-topic accuracy over ALL of the user's saved attempts — the counting
+// rules live in topicFocus (quiz-core.ts). Answers are paged through in
+// full: PostgREST caps one response at 1000 rows and a keen user passes
+// that quickly. Library questions have no topic and drop out of the
+// aggregation there (topicId null).
+export async function getTopicFocus(userId: string): Promise<DashboardTopicFocus | null> {
+  const client = await readClient();
+  if (!client) return null;
+
+  type AnswerRow = { question_id: number; selected_index: number | null; is_correct: boolean };
+  const answers: AnswerRow[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await client
+      .from("attempt_answers")
+      .select("question_id, selected_index, is_correct, quiz_attempts!inner(user_id)")
+      .eq("quiz_attempts.user_id", userId)
+      .order("id")
+      .range(offset, offset + 999);
+    if (error || !data) return null;
+    const page = data as unknown as AnswerRow[];
+    answers.push(...page);
+    if (page.length < 1000) break;
+  }
+  if (answers.length === 0) return { spotlight: [], ranked: [], learning: [] };
+
+  const questionIds = [...new Set(answers.map((a) => a.question_id))];
+  const topicByQuestion = new Map<number, number | null>();
+  for (let start = 0; start < questionIds.length; start += 500) {
+    const { data, error } = await client
+      .from("questions")
+      .select("id, topic_id")
+      .in("id", questionIds.slice(start, start + 500));
+    if (error || !data) return null;
+    for (const row of data as { id: number; topic_id: number | null }[]) {
+      topicByQuestion.set(row.id, row.topic_id);
+    }
+  }
+  const { data: topicRows, error: topicsError } = await client.from("topics").select("id, name");
+  if (topicsError || !topicRows) return null;
+  const topicNames = new Map(
+    (topicRows as { id: number; name: string }[]).map((t) => [t.id, t.name]),
+  );
+
+  const focus = topicFocus(
+    answers.map((a) => ({
+      topicId: topicByQuestion.get(a.question_id) ?? null,
+      selected: a.selected_index,
+      isCorrect: a.is_correct,
+    })),
+  );
+  const named = (entry: TopicAccuracy): TopicFocusEntry => ({
+    ...entry,
+    name: topicNames.get(entry.topicId) ?? "Topic quiz",
+  });
+  return {
+    spotlight: focus.spotlight.map(named),
+    ranked: focus.ranked.map(named),
+    learning: focus.learning.map(named),
   };
 }
 

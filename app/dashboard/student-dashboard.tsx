@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { logout } from "../auth/actions";
-import type { DashboardStats } from "@/lib/study/data";
+import type { DashboardStats, DashboardTopicFocus } from "@/lib/study/data";
 import { courseBySlug } from "@/lib/study/courses";
 import { lessons } from "@/lib/study/lessons";
 import { useCopy } from "../site-shell";
@@ -13,10 +13,12 @@ export default function StudentDashboard({
   email,
   stats,
   myCourses,
+  focus,
 }: {
   email: string;
   stats: DashboardStats | null;
   myCourses: { slug: string; percent: number }[];
+  focus: DashboardTopicFocus | null;
 }) {
   const { language, t } = useCopy();
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
@@ -93,6 +95,70 @@ export default function StudentDashboard({
         </section>
       )}
 
+      {focus && (
+        <section className="focus-topics">
+          <h2>{t.focusTitle}</h2>
+          {focus.ranked.length === 0 && focus.learning.length === 0 ? (
+            <>
+              <p>{t.focusEmpty}</p>
+              <Link href="/practice" className="text-link">
+                {t.practiceNav} <span aria-hidden="true">→</span>
+              </Link>
+            </>
+          ) : (
+            <>
+              {focus.spotlight.length > 0 && (
+                <div className="focus-spotlight">
+                  {focus.spotlight.map((entry) => (
+                    <article key={entry.topicId} className="focus-card">
+                      <h3>{entry.name}</h3>
+                      <strong>{format.format(entry.percent ?? 0)}%</strong>
+                      <span>
+                        {format.format(entry.answered)}
+                        {t.focusAnswered} · {format.format(entry.correct)} {t.correctAnswer}
+                      </span>
+                      <Link className="text-link" href={`/quiz/topic/${entry.topicId}`}>
+                        {t.practiceTopic} <span aria-hidden="true">→</span>
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              )}
+              {focus.ranked.length > 0 && (
+                <ul className="focus-list">
+                  {focus.ranked.map((entry) => (
+                    <li key={entry.topicId}>
+                      <span className="focus-name">{entry.name}</span>
+                      <span className="course-bar focus-bar">
+                        <i style={{ width: `${entry.percent ?? 0}%` }} />
+                      </span>
+                      <span className="focus-num">
+                        {format.format(entry.percent ?? 0)}% · {format.format(entry.answered)}
+                        {t.focusAnswered}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {focus.learning.length > 0 && (
+                <ul className="focus-learning">
+                  {focus.learning.map((entry) => (
+                    <li key={entry.topicId}>
+                      <span>{entry.name}</span>
+                      <span>
+                        {format.format(entry.answered)}
+                        {t.focusAnswered} · {t.focusKeepPracticing}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="focus-note">{t.focusFootnote}</p>
+            </>
+          )}
+        </section>
+      )}
+
       <div className="dashboard-grid">
         <section>
           <h2>{t.exams}</h2>
@@ -111,6 +177,7 @@ export default function StudentDashboard({
           ) : (
             <p>{t.noExams}</p>
           )}
+          {stats && stats.attempts > 0 && <p>{t.historyCapNote}</p>}
           <Link href="/practice" className="text-link">
             {t.practiceNav} <span aria-hidden="true">→</span>
           </Link>
