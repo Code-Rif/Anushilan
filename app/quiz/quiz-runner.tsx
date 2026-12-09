@@ -246,6 +246,10 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
           <h2>{t.reviewHeading}</h2>
           {result.review.map((item, i) => (
             <article key={item.questionId} className="review-item">
+              {item.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="question-figure" src={item.imageUrl} alt={t.figureAlt} loading="lazy" />
+              )}
               <p className="question">
                 {format.format(i + 1)}. {item.question}
               </p>
@@ -258,7 +262,12 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
                       key={optionIndex}
                       className={`${isCorrect ? "is-correct" : ""} ${isMine && !isCorrect ? "is-mine-wrong" : ""}`}
                     >
-                      {option}
+                      {item.optionsAreImages ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="option-image" src={option} alt={t.optionImageAlt} loading="lazy" />
+                      ) : (
+                        option
+                      )}
                       {isCorrect && <em> · {t.correctAnswer}</em>}
                       {isMine && !isCorrect && <em> · {t.yourAnswer}</em>}
                     </li>
@@ -411,6 +420,10 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
             className={`sample-card quiz-card${flags.has(i) ? " is-flagged" : ""}`}
           >
             <div className="sample-body">
+              {question.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="question-figure" src={question.imageUrl} alt={t.figureAlt} loading="lazy" />
+              )}
               <div className="quiz-card-head">
                 <p className="question">
                   <span className="quiz-qnum">{format.format(i + 1)}.</span> {question.question}
@@ -434,7 +447,12 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
                       checked={answers[i] === optionIndex}
                       onChange={() => choose(i, optionIndex)}
                     />
-                    <span>{option}</span>
+                    {question.optionsAreImages ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="option-image" src={option} alt={t.optionImageAlt} loading="lazy" />
+                    ) : (
+                      <span>{option}</span>
+                    )}
                   </label>
                 ))}
               </fieldset>

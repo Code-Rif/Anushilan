@@ -23,6 +23,10 @@ export default function NotebookScreen({ entries }: { entries: NotebookEntry[] }
           <div className="notebook-list">
             {entries.map((entry) => (
               <article key={entry.questionId} className="review-item">
+                {entry.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="question-figure" src={entry.imageUrl} alt={t.figureAlt} loading="lazy" />
+                )}
                 <p className="question">{entry.question}</p>
                 <p className="review-flag">
                   {entry.status === "wrong" ? t.statusWrong : t.statusSkipped}
@@ -30,7 +34,12 @@ export default function NotebookScreen({ entries }: { entries: NotebookEntry[] }
                 <ul className="review-options">
                   {entry.options.map((option, optionIndex) => (
                     <li key={optionIndex} className={optionIndex === entry.correctIndex ? "is-correct" : ""}>
-                      {option}
+                      {entry.optionsAreImages ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="option-image" src={option} alt={t.optionImageAlt} loading="lazy" />
+                      ) : (
+                        option
+                      )}
                       {optionIndex === entry.correctIndex && <em> · {t.correctAnswer}</em>}
                     </li>
                   ))}

@@ -141,6 +141,10 @@ export type QuestionInput = {
   options: string[];
   correctIndex: number;
   explanation: string;
+  // Optional stem figure URL; when optionsAreImages is true, each entry
+  // of `options` is an image URL instead of text.
+  imageUrl?: string;
+  optionsAreImages?: boolean;
   source: "coaching" | "ai";
   intent: "draft" | "pending" | "approved";
 };
@@ -161,6 +165,9 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
   const status: QuestionStatus =
     ctx.me.role === "admin" ? input.intent : input.intent === "approved" ? "pending" : input.intent;
 
+  const imageUrl = input.imageUrl?.trim() || null;
+  const optionsAreImages = input.optionsAreImages ?? false;
+
   if (input.id) {
     // Editing: RLS restricts instructors to their own non-live questions.
     const { error } = await ctx.client
@@ -171,6 +178,8 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
         options,
         correct_index: input.correctIndex,
         explanation: input.explanation.trim() || null,
+        image_url: imageUrl,
+        options_are_images: optionsAreImages,
         source: input.source,
         status,
       })
@@ -187,6 +196,8 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
       options,
       correct_index: input.correctIndex,
       explanation: input.explanation.trim() || null,
+      image_url: imageUrl,
+      options_are_images: optionsAreImages,
       source: input.source,
       status,
       created_by: ctx.me.id,

@@ -80,7 +80,18 @@ async function Bank({
             {shown.map((q) => (
               <tr key={q.id}>
                 <td>{format.format(q.id)}</td>
-                <td className="q-cell">{q.question}</td>
+                <td className="q-cell">
+                  {q.question}
+                  {q.imageUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="question-figure is-small" src={q.imageUrl} alt="প্রশ্নের ছবি" loading="lazy" />
+                  )}
+                  {q.optionsAreImages &&
+                    q.options.map((option, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={i} className="option-image" src={option} alt="অপশনের ছবি" loading="lazy" />
+                    ))}
+                </td>
                 <td>{q.topicName ?? q.libraryGroup ?? "—"}</td>
                 <td>{q.source ?? "—"}</td>
                 <td>

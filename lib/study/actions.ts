@@ -15,6 +15,8 @@ export type ReviewItem = {
   correctIndex: number;
   isCorrect: boolean;
   explanation: string | null;
+  imageUrl: string | null;
+  optionsAreImages: boolean;
 };
 
 export type SubmitResult = {
@@ -30,6 +32,8 @@ type AnswerRow = {
   options: unknown;
   correct_index: number;
   explanation: string | null;
+  image_url: string | null;
+  options_are_images: boolean;
 };
 
 const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook", "paper"];
@@ -58,7 +62,7 @@ export async function submitAttempt(input: {
   const ids = [...new Set(answers.map((a) => a.questionId))];
   const { data: rows, error } = await client
     .from("questions")
-    .select("id, question, options, correct_index, explanation")
+    .select("id, question, options, correct_index, explanation, image_url, options_are_images")
     .in("id", ids);
   if (error || !rows) return { error: "unavailable" };
   const { review, correct } = gradeAttempt(rows as AnswerRow[], answers);

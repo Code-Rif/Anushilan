@@ -23,6 +23,8 @@ export default function QuestionForm({
   );
   const [correctIndex, setCorrectIndex] = useState(existing?.correctIndex ?? 0);
   const [explanation, setExplanation] = useState(existing?.explanation ?? "");
+  const [imageUrl, setImageUrl] = useState(existing?.imageUrl ?? "");
+  const [optionsAreImages, setOptionsAreImages] = useState(existing?.optionsAreImages ?? false);
   const [source, setSource] = useState<"coaching" | "ai">(
     existing?.source === "ai" ? "ai" : "coaching",
   );
@@ -37,6 +39,8 @@ export default function QuestionForm({
       options,
       correctIndex,
       explanation,
+      imageUrl,
+      optionsAreImages,
       source,
       intent,
     });
@@ -95,6 +99,23 @@ export default function QuestionForm({
       <label>
         ব্যাখ্যা (কেন এই উত্তরটি সঠিক)
         <textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} />
+      </label>
+      <label>
+        ছবির URL (প্রশ্নের চিত্র থাকলে)
+        <input
+          type="text"
+          value={imageUrl}
+          onChange={(e) => setImageUrl(e.target.value)}
+          placeholder="https://…"
+        />
+      </label>
+      <label className="q-check">
+        <input
+          type="checkbox"
+          checked={optionsAreImages}
+          onChange={(e) => setOptionsAreImages(e.target.checked)}
+        />
+        অপশনগুলো ছবি — প্রতিটি অপশনের ঘরে ছবির URL লিখতে হবে
       </label>
       <label>
         উৎস

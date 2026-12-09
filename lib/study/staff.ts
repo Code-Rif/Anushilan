@@ -17,6 +17,8 @@ export type StaffQuestion = {
   options: string[];
   correctIndex: number;
   explanation: string | null;
+  imageUrl: string | null;
+  optionsAreImages: boolean;
   source: string | null;
   status: QuestionStatus;
   createdBy: string | null;
@@ -56,6 +58,8 @@ type QuestionRowFull = {
   options: unknown;
   correct_index: number;
   explanation: string | null;
+  image_url: string | null;
+  options_are_images: boolean;
   source: string | null;
   status: string;
   created_by: string | null;
@@ -101,6 +105,8 @@ function mapQuestions(
     options: toOptions(row.options),
     correctIndex: row.correct_index,
     explanation: row.explanation,
+    imageUrl: row.image_url ?? null,
+    optionsAreImages: row.options_are_images ?? false,
     source: row.source,
     status: (["draft", "pending", "approved", "rejected"].includes(row.status)
       ? row.status
@@ -112,7 +118,7 @@ function mapQuestions(
 }
 
 const QUESTION_COLUMNS =
-  "id, topic_id, library_group, question, options, correct_index, explanation, source, status, created_by, created_at";
+  "id, topic_id, library_group, question, options, correct_index, explanation, image_url, options_are_images, source, status, created_by, created_at";
 
 export async function listPendingQuestions(): Promise<StaffQuestion[] | null> {
   const client = await createAuthClient({ readOnly: true });

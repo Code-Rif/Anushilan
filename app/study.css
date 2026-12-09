@@ -88,6 +88,11 @@
 .review-options li.is-mine-wrong { background: #fbefe4; border-color: #b66c21; }
 .review-flag { display: inline-block; margin-top: 10px; padding: 3px 10px; border-radius: 4px; background: #f3f3ea; border: 1px solid var(--line); font-size: .85rem; font-weight: 620; }
 .review-explanation { margin-top: 10px; color: var(--muted); line-height: 1.75; }
+.question-figure { display: block; max-width: min(100%, 520px); height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin-bottom: 14px; }
+.question-figure.is-small { max-width: 260px; margin-top: 10px; }
+.option-image { display: block; max-width: min(100%, 320px); height: auto; border-radius: 6px; }
+.review-options li .option-image { margin-block: 2px; }
+.approval-opts li .option-image { margin-block: 4px; }
 
 /* ——— Paginated quiz runner (mockup v2: 10 per page, map, review) ——— */
 .quiz-topbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-top: 22px; background: #143e35; color: #f8f7f0; border-radius: 14px; padding: 10px 14px; font-size: .95rem; }
@@ -316,6 +321,8 @@
 .q-options legend { font-weight: 600; font-size: .92rem; padding: 0 6px; }
 .q-option { display: flex !important; gap: 10px; align-items: center; }
 .q-option input[type="radio"] { width: 19px; height: 19px; accent-color: #2f7d5f; flex: none; }
+.q-form label.q-check { display: flex; align-items: center; gap: 9px; cursor: pointer; }
+.q-form .q-check input[type="checkbox"] { width: 19px; height: 19px; accent-color: #2f7d5f; flex: none; cursor: pointer; }
 @media (max-width: 860px) {
   .staff-shell { grid-template-columns: 1fr; }
   .staff-side { position: static; }

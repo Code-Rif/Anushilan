@@ -19,6 +19,10 @@ export type QuizQuestion = {
   id: number;
   question: string;
   options: string[];
+  // Stem figure URL (null = no figure). When optionsAreImages is true,
+  // each entry of `options` is an image URL instead of text.
+  imageUrl: string | null;
+  optionsAreImages: boolean;
 };
 
 export type QuizData = {
@@ -48,7 +52,19 @@ type QuestionRow = {
   library_group: string | null;
   question: string;
   options: unknown;
+  image_url: string | null;
+  options_are_images: boolean;
 };
+
+function toQuizQuestion(row: QuestionRow): QuizQuestion {
+  return {
+    id: row.id,
+    question: row.question,
+    options: toOptions(row.options),
+    imageUrl: row.image_url ?? null,
+    optionsAreImages: row.options_are_images ?? false,
+  };
+}
 
 function toOptions(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -165,7 +181,7 @@ async function fetchQuestions(filter: {
   if (!client) return null;
   let query = client
     .from("questions")
-    .select("id, topic_id, library_group, question, options")
+    .select("id, topic_id, library_group, question, options, image_url, options_are_images")
     .eq("status", "approved")
     .order("id")
     .limit(1000);
@@ -175,7 +191,7 @@ async function fetchQuestions(filter: {
   const { data, error } = await query;
   if (error || !data) return null;
   const rows = dedupeByText(data as QuestionRow[]);
-  return rows.map((row) => ({ id: row.id, question: row.question, options: toOptions(row.options) }));
+  return rows.map(toQuizQuestion);
 }
 
 // Rif's rule (2026-12-04, revised 2026-12-05): no topic quiz set may
@@ -237,7 +253,7 @@ export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
   if (!paper) return null;
   const { data, error } = await client
     .from("paper_questions")
-    .select("position, questions ( id, question, options, status )")
+    .select("position, questions ( id, question, options, status, image_url, options_are_images )")
     .eq("paper_id", paperId)
     .order("position")
     .limit(1000);
@@ -251,6 +267,8 @@ export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
       id: q.id as number,
       question: q.question as string,
       options: toOptions(q.options),
+      imageUrl: (q.image_url as string | null) ?? null,
+      optionsAreImages: (q.options_are_images as boolean | undefined) ?? false,
     }));
   if (questions.length === 0) return null;
   return {
@@ -282,7 +300,13 @@ async function fetchQuestionIds(filter: {
   const { data, error } = await query;
   if (error || !data) return null;
   const rows = dedupeByText(data as QuestionRow[]);
-  return rows.map((row) => ({ id: row.id, question: row.question, options: [] }));
+  return rows.map((row) => ({
+    id: row.id,
+    question: row.question,
+    options: [],
+    imageUrl: null,
+    optionsAreImages: false,
+  }));
 }
 
 // The ≤30 sets of a topic: question ids per set, in serving order.
@@ -366,7 +390,7 @@ export async function loadNotebookQuiz(userId: string): Promise<QuizData | null>
   if (!client) return null;
   const { data, error } = await client
     .from("mistakes")
-    .select("question_id, questions ( id, question, options )")
+    .select("question_id, questions ( id, question, options, image_url, options_are_images )")
     .eq("user_id", userId)
     .eq("resolved", false)
     .order("updated_at", { ascending: false })
@@ -376,11 +400,7 @@ export async function loadNotebookQuiz(userId: string): Promise<QuizData | null>
     .map((row) => firstOf((row as { questions: unknown }).questions))
     .filter((q): q is Record<string, unknown> => q !== null)
     .map((q) => q as unknown as QuestionRow);
-  const questions = dedupeByText(rows).map((row) => ({
-    id: row.id,
-    question: row.question,
-    options: toOptions(row.options),
-  }));
+  const questions = dedupeByText(rows).map(toQuizQuestion);
   return {
     mode: "notebook",
     title: "Mistake Notebook",
@@ -397,6 +417,8 @@ export type NotebookEntry = {
   question: string;
   options: string[];
   correctIndex: number;
+  imageUrl: string | null;
+  optionsAreImages: boolean;
 };
 
 export async function getNotebookEntries(userId: string): Promise<NotebookEntry[] | null> {
@@ -404,7 +426,7 @@ export async function getNotebookEntries(userId: string): Promise<NotebookEntry[
   if (!client) return null;
   const { data, error } = await client
     .from("mistakes")
-    .select("status, questions ( id, question, options, correct_index )")
+    .select("status, questions ( id, question, options, correct_index, image_url, options_are_images )")
     .eq("user_id", userId)
     .eq("resolved", false)
     .order("updated_at", { ascending: false })
@@ -418,6 +440,8 @@ export async function getNotebookEntries(userId: string): Promise<NotebookEntry[
         question: string;
         options: unknown;
         correct_index: number;
+        image_url: string | null;
+        options_are_images: boolean;
       } | null;
       if (!question) return null;
       return {
@@ -426,6 +450,8 @@ export async function getNotebookEntries(userId: string): Promise<NotebookEntry[
         question: question.question,
         options: toOptions(question.options),
         correctIndex: question.correct_index,
+        imageUrl: question.image_url ?? null,
+        optionsAreImages: question.options_are_images ?? false,
       } satisfies NotebookEntry;
     })
     .filter((entry): entry is NotebookEntry => entry !== null);

@@ -221,10 +221,19 @@ export default function ApprovalsList({ questions }: { questions: StaffQuestion[
                 </span>
               </div>
               <p className="approval-q">{q.question}</p>
+              {q.imageUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="question-figure is-small" src={q.imageUrl} alt="প্রশ্নের ছবি" loading="lazy" />
+              )}
               <ol className="approval-opts">
                 {q.options.map((option, i) => (
                   <li key={i} className={i === q.correctIndex ? "correct" : undefined}>
-                    {option}
+                    {q.optionsAreImages ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="option-image" src={option} alt="অপশনের ছবি" loading="lazy" />
+                    ) : (
+                      option
+                    )}
                     {i === q.correctIndex && <span> ✓ সঠিক উত্তর</span>}
                   </li>
                 ))}

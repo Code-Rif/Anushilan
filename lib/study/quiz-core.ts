@@ -10,6 +10,11 @@ export type QuestionRowLike = {
   options: unknown;
   correct_index: number;
   explanation: string | null;
+  // Stem figure URL (null/absent = no figure) and, when true, a flag that
+  // each entry of `options` is an image URL rather than text. Display-only:
+  // grading never looks at either field.
+  image_url?: string | null;
+  options_are_images?: boolean;
 };
 
 export type GradedItem = {
@@ -20,6 +25,8 @@ export type GradedItem = {
   correctIndex: number;
   isCorrect: boolean;
   explanation: string | null;
+  imageUrl: string | null;
+  optionsAreImages: boolean;
 };
 
 export function toOptions(value: unknown): string[] {
@@ -49,6 +56,8 @@ export function gradeAttempt(
       correctIndex: row.correct_index,
       isCorrect: answer.selected !== null && answer.selected === row.correct_index,
       explanation: row.explanation,
+      imageUrl: row.image_url ?? null,
+      optionsAreImages: row.options_are_images ?? false,
     });
   }
   const correct = review.filter((item) => item.isCorrect).length;
