@@ -39,17 +39,17 @@ export type CourseDef = {
 export const BANGLA_SERIAL: LectureDef[] = [
   { n: 1, titleBn: "শব্দের শ্রেণিবিভাগ", titleEn: "Classification of Words", topicIds: [8], videoN: 1 },
   { n: 2, titleBn: "ধ্বনি ও বর্ণ", titleEn: "Sounds and Letters", topicIds: [3], videoN: 3 },
-  { n: 3, titleBn: "ধ্বনির পরিবর্তন", titleEn: "Sound Changes", topicIds: [] },
+  { n: 3, titleBn: "ধ্বনির পরিবর্তন", titleEn: "Sound Changes", topicIds: [167] },
   { n: 4, titleBn: "সন্ধি", titleEn: "Sandhi", topicIds: [4, 18, 19], videoN: 4 },
   { n: 5, titleBn: "প্রকৃতি ও প্রত্যয়", titleEn: "Roots and Affixes", topicIds: [6], videoN: 7 },
   { n: 6, titleBn: "সমাস-১", titleEn: "Samas (Part 1)", topicIds: [5], half: "first", videoN: 5 },
   { n: 7, titleBn: "সমাস-২", titleEn: "Samas (Part 2)", topicIds: [5], half: "second", videoN: 6 },
-  { n: 8, titleBn: "সমার্থক শব্দ", titleEn: "Synonyms", topicIds: [] },
+  { n: 8, titleBn: "সমার্থক শব্দ", titleEn: "Synonyms", topicIds: [81] },
   { n: 9, titleBn: "পদ প্রকরণ", titleEn: "Parts of Speech", topicIds: [7], videoN: 9 },
   { n: 10, titleBn: "বাক্য প্রকরণ", titleEn: "Sentence Structure", topicIds: [1] },
-  { n: 11, titleBn: "উপসর্গ, অনুসর্গ, দ্বিরুক্ত শব্দ, যতি চিহ্ন ও ণত্ব-বিধি, ষত্ব-বিধি", titleEn: "Prefixes, Particles and Spelling Rules", topicIds: [] },
-  { n: 12, titleBn: "বাংলা বানানের নিয়ম", titleEn: "Bengali Spelling Rules", topicIds: [] },
-  { n: 13, titleBn: "বাক্য শুদ্ধি ও প্রয়োগ-অপপ্রয়োগ", titleEn: "Sentence Correction and Usage", topicIds: [] },
+  { n: 11, titleBn: "উপসর্গ, অনুসর্গ, দ্বিরুক্ত শব্দ, যতি চিহ্ন ও ণত্ব-বিধি, ষত্ব-বিধি", titleEn: "Prefixes, Particles and Spelling Rules", topicIds: [139, 75] },
+  { n: 12, titleBn: "বাংলা বানানের নিয়ম", titleEn: "Bengali Spelling Rules", topicIds: [78] },
+  { n: 13, titleBn: "বাক্য শুদ্ধি ও প্রয়োগ-অপপ্রয়োগ", titleEn: "Sentence Correction and Usage", topicIds: [80, 77] },
 ];
 
 export const COURSES: CourseDef[] = [
