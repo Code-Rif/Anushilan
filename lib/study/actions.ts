@@ -3,6 +3,7 @@
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
 import { gradeAttempt } from "./quiz-core";
+import { subjectForSlug } from "./subjects";
 import type { QuizMode } from "./data";
 
 export type SubmittedAnswer = { questionId: number; selected: number | null };
@@ -36,17 +37,19 @@ type AnswerRow = {
   options_are_images: boolean;
 };
 
-const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook", "paper"];
+const validModes: QuizMode[] = ["topic", "library", "quick_mix", "notebook", "paper", "subject"];
 
 export async function submitAttempt(input: {
   mode: QuizMode;
   topicId: number | null;
   libraryGroup: string | null;
   paperId: number | null;
+  subject: string | null;
   durationSeconds: number;
   answers: SubmittedAnswer[];
 }): Promise<SubmitResult | { error: "unavailable" }> {
   if (!validModes.includes(input.mode) || !Array.isArray(input.answers)) return { error: "unavailable" };
+  if (input.mode === "subject" && !subjectForSlug(input.subject ?? "")) return { error: "unavailable" };
   const answers = input.answers
     .filter(
       (a) =>
@@ -109,6 +112,7 @@ export async function submitAttempt(input: {
       topic_id: input.mode === "topic" ? input.topicId : null,
       library_group: input.mode === "library" ? input.libraryGroup : null,
       paper_id: input.mode === "paper" ? input.paperId : null,
+      subject: input.mode === "subject" ? input.subject : null,
       mode: input.mode,
       total_questions: review.length,
       correct_count: correct,

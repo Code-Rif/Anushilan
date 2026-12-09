@@ -2,6 +2,7 @@ import "server-only";
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
 import { SET_SIZE, chunkIds } from "./quiz-core";
+import { SUBJECTS, SUBJECT_MIN_QUESTIONS, subjectForSlug, subjectName } from "./subjects";
 
 // Read models for the study features (practice index, quizzes, notebook,
 // lessons, dashboard). All access goes through the server Supabase client;
@@ -13,7 +14,7 @@ import { SET_SIZE, chunkIds } from "./quiz-core";
 // therefore dedupe by question text inside each set, and headline totals
 // dedupe across the whole bank — a question is never counted twice.
 
-export type QuizMode = "topic" | "library" | "quick_mix" | "notebook" | "paper";
+export type QuizMode = "topic" | "library" | "quick_mix" | "notebook" | "paper" | "subject";
 
 export type QuizQuestion = {
   id: number;
@@ -31,11 +32,13 @@ export type QuizData = {
   topicId: number | null;
   libraryGroup: string | null;
   paperId: number | null;
+  subject: string | null;
   questions: QuizQuestion[];
 };
 
 export type TopicSummary = { id: number; name: string; count: number };
 export type LibrarySummary = { group: string; slug: string; count: number };
+export type SubjectSummary = { slug: string; count: number };
 
 export const libraryGroups = [
   { group: "Video 1", slug: "video-1" },
@@ -113,24 +116,50 @@ function isBanglaTopicName(name: string) {
 export async function getPracticeIndex(): Promise<{
   topics: TopicSummary[];
   library: LibrarySummary[];
+  subjects: SubjectSummary[];
   totalQuestions: number;
   banglaQuestions: number;
 } | null> {
   const client = await readClient();
   if (!client) return null;
-  const [topicsResult, questionsResult] = await Promise.all([
-    client.from("topics").select("id, name, sort_order").order("sort_order"),
-    client.from("questions").select("id, topic_id, library_group, question").eq("status", "approved").limit(2000),
-  ]);
-  if (topicsResult.error || questionsResult.error || !topicsResult.data) return null;
+  const topicsResult = await client.from("topics").select("id, name, sort_order").order("sort_order");
+  if (topicsResult.error || !topicsResult.data) return null;
+
+  // Page through ALL approved questions: PostgREST caps one response at
+  // 1000 rows and the bank passed that size in Dec 2026, so a single
+  // limited fetch silently undercounts topics and subjects (whole
+  // sections dropped below the minimum-20 floor).
+  const questionRows: QuestionRow[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await client
+      .from("questions")
+      .select("id, topic_id, library_group, question")
+      .eq("status", "approved")
+      .order("id")
+      .range(offset, offset + 999);
+    if (error) return null;
+    const page = (data ?? []) as QuestionRow[];
+    questionRows.push(...page);
+    if (page.length < 1000) break;
+  }
+
+  // Topic → subject mapping (migration 0005). A separate, guarded query:
+  // before the migration runs, topics has no subject column and the
+  // practice page simply shows no subject sections yet.
+  const subjectByTopic = new Map<number, string>();
+  const { data: subjectRows } = await client.from("topics").select("id, subject");
+  for (const row of (subjectRows ?? []) as { id: number; subject: string | null }[]) {
+    if (row.subject) subjectByTopic.set(row.id, row.subject);
+  }
 
   const banglaTopicIds = new Set(
     topicsResult.data
       .filter((topic) => isBanglaTopicName(topic.name as string))
       .map((topic) => topic.id as number),
   );
-  const rows = (questionsResult.data ?? []) as QuestionRow[];
+  const rows = questionRows;
   const topicCounts = new Map<number, Set<string>>();
+  const subjectCounts = new Map<string, Set<string>>();
   const libraryCounts = new Map<string, Set<string>>();
   // Distinct question texts across the WHOLE bank. The library groups are
   // re-groupings of topic questions by lecture, so keying this set by
@@ -144,6 +173,12 @@ export async function getPracticeIndex(): Promise<{
       set.add(row.question);
       topicCounts.set(row.topic_id, set);
       if (banglaTopicIds.has(row.topic_id)) banglaTexts.add(row.question);
+      const subject = subjectByTopic.get(row.topic_id);
+      if (subject) {
+        const subjectSet = subjectCounts.get(subject) ?? new Set<string>();
+        subjectSet.add(row.question);
+        subjectCounts.set(subject, subjectSet);
+      }
     }
     if (row.library_group !== null) {
       const set = libraryCounts.get(row.library_group) ?? new Set<string>();
@@ -164,9 +199,17 @@ export async function getPracticeIndex(): Promise<{
     slug,
     count: libraryCounts.get(group)?.size ?? 0,
   }));
+  // Subject sections for /practice, in syllabus order. The standing
+  // minimum-20 rule is enforced here: a subject below the floor is not
+  // offered to students at all (all 12 clear it today).
+  const subjects = SUBJECTS.map(({ slug }) => ({
+    slug,
+    count: subjectCounts.get(slug)?.size ?? 0,
+  })).filter((subject) => subject.count >= SUBJECT_MIN_QUESTIONS);
   return {
     topics,
     library,
+    subjects,
     totalQuestions: allTexts.size,
     banglaQuestions: banglaTexts.size,
   };
@@ -174,6 +217,7 @@ export async function getPracticeIndex(): Promise<{
 
 async function fetchQuestions(filter: {
   topicId?: number;
+  topicIds?: number[];
   libraryGroup?: string;
   topicOnly?: boolean;
 }): Promise<QuizQuestion[] | null> {
@@ -186,6 +230,7 @@ async function fetchQuestions(filter: {
     .order("id")
     .limit(1000);
   if (filter.topicId !== undefined) query = query.eq("topic_id", filter.topicId);
+  if (filter.topicIds !== undefined) query = query.in("topic_id", filter.topicIds);
   if (filter.libraryGroup !== undefined) query = query.eq("library_group", filter.libraryGroup);
   if (filter.topicOnly) query = query.not("topic_id", "is", null);
   const { data, error } = await query;
@@ -219,6 +264,7 @@ export async function loadTopicQuiz(topicId: number, slice?: QuizSlice): Promise
     topicId,
     libraryGroup: null,
     paperId: null,
+    subject: null,
     questions,
   };
 }
@@ -234,6 +280,38 @@ export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise
     topicId: null,
     libraryGroup: group,
     paperId: null,
+    subject: null,
+    questions,
+  };
+}
+
+// A subject sitting: the union of the subject's topics' approved
+// questions (deduped by text, id order), chunked by the same SET_SIZE
+// rule as topic quizzes. Topics stay the storage unit; the subject is
+// only the practice-page grouping (migration 0005).
+export async function loadSubjectQuiz(slug: string, slice?: QuizSlice): Promise<QuizData | null> {
+  const meta = subjectForSlug(slug);
+  if (!meta) return null;
+  const client = await readClient();
+  if (!client) return null;
+  const { data: topicRows, error } = await client
+    .from("topics")
+    .select("id")
+    .eq("subject", slug)
+    .order("id");
+  if (error || !topicRows || topicRows.length === 0) return null;
+  const topicIds = topicRows.map((row) => (row as { id: number }).id);
+  const all = await fetchQuestions({ topicIds });
+  if (!all) return null;
+  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (questions.length === 0) return null;
+  return {
+    mode: "subject",
+    title: meta.bn + (slice ? slice.suffix : ""),
+    topicId: null,
+    libraryGroup: null,
+    paperId: null,
+    subject: slug,
     questions,
   };
 }
@@ -277,6 +355,7 @@ export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
     topicId: null,
     libraryGroup: null,
     paperId,
+    subject: null,
     questions,
   };
 }
@@ -381,6 +460,7 @@ export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {
     topicId: null,
     libraryGroup: null,
     paperId: null,
+    subject: null,
     questions: shuffled(questions).slice(0, count),
   };
 }
@@ -407,6 +487,7 @@ export async function loadNotebookQuiz(userId: string): Promise<QuizData | null>
     topicId: null,
     libraryGroup: null,
     paperId: null,
+    subject: null,
     questions,
   };
 }
@@ -535,6 +616,21 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
       if (row.paper_id !== null) paperByAttempt.set(row.id, row.paper_id);
     }
   }
+  // Same guarded pattern for subject sittings (migration 0005): before
+  // the migration runs, quiz_attempts has no subject column and labels
+  // fall back to "Subject quiz".
+  const subjectByAttempt = new Map<string, string>();
+  if (attempts.some((a) => a.mode === "subject")) {
+    const { data: subjectRows } = await client
+      .from("quiz_attempts")
+      .select("id, subject")
+      .eq("user_id", userId)
+      .eq("mode", "subject")
+      .limit(100);
+    for (const row of (subjectRows ?? []) as { id: string; subject: string | null }[]) {
+      if (row.subject !== null) subjectByAttempt.set(row.id, row.subject);
+    }
+  }
   const averagePercent = attempts.length
     ? Math.round(
         (attempts.reduce((sum, a) => sum + a.correct_count / Math.max(a.total_questions, 1), 0) /
@@ -547,7 +643,9 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats 
       ? "Quick Mix"
       : a.mode === "paper"
         ? (paperByAttempt.has(a.id) ? paperNames.get(paperByAttempt.get(a.id)!) ?? "Paper" : "Paper")
-        : a.library_group ?? (a.topic_id !== null ? topicNames.get(a.topic_id) ?? "Topic quiz" : "Topic quiz");
+        : a.mode === "subject"
+          ? (subjectByAttempt.has(a.id) ? subjectName(subjectByAttempt.get(a.id)!, "bn") : "Subject quiz")
+          : a.library_group ?? (a.topic_id !== null ? topicNames.get(a.topic_id) ?? "Topic quiz" : "Topic quiz");
   return {
     attempts: attempts.length,
     averagePercent,

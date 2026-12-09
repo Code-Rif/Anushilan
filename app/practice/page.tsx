@@ -6,7 +6,7 @@ export const metadata = { title: "অনুশীলন | অনুশীলন"
 
 async function Practice() {
   const index = await getPracticeIndex();
-  return <PracticeScreen topics={index?.topics ?? []} library={index?.library ?? []} />;
+  return <PracticeScreen subjects={index?.subjects ?? []} library={index?.library ?? []} />;
 }
 
 export default function PracticePage() {

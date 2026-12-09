@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import type { LibrarySummary, TopicSummary } from "@/lib/study/data";
+import type { LibrarySummary, SubjectSummary } from "@/lib/study/data";
 import { SET_SIZE } from "@/lib/study/quiz-core";
+import { subjectForSlug } from "@/lib/study/subjects";
 import { useCopy } from "../site-shell";
 import { papersText } from "../papers-text";
 import "../study.css";
 
 export default function PracticeScreen({
-  topics,
+  subjects,
   library,
 }: {
-  topics: TopicSummary[];
+  subjects: SubjectSummary[];
   library: LibrarySummary[];
 }) {
   const { language, t } = useCopy();
@@ -22,27 +23,29 @@ export default function PracticeScreen({
       <h1>{t.practiceTitle}</h1>
       <p className="practice-intro">{t.practiceIntro}</p>
 
-      <section aria-labelledby="topics-heading">
-        <h2 id="topics-heading">{t.topicsHeading}</h2>
+      <section aria-labelledby="subjects-heading">
+        <h2 id="subjects-heading">{t.subjectsHeading}</h2>
         <div className="practice-grid">
-          {topics.map((topic) => {
-            const sets = Math.max(1, Math.ceil(topic.count / SET_SIZE));
+          {subjects.map((subject) => {
+            const meta = subjectForSlug(subject.slug);
+            if (!meta) return null;
+            const sets = Math.max(1, Math.ceil(subject.count / SET_SIZE));
             return (
-              <article key={topic.id} className="practice-card">
-                <h3>{topic.name}</h3>
+              <article key={subject.slug} className="practice-card">
+                <h3>{language === "bn" ? meta.bn : meta.en}</h3>
                 <p>
-                  {format.format(topic.count)} {t.questionsWord}
+                  {format.format(subject.count)} {t.questionsWord}
                 </p>
                 <Link
                   className="text-link"
-                  href={sets > 1 ? `/quiz/topic/${topic.id}?set=1` : `/quiz/topic/${topic.id}`}
+                  href={sets > 1 ? `/quiz/subject/${subject.slug}?set=1` : `/quiz/subject/${subject.slug}`}
                 >
                   {t.startQuiz} <span aria-hidden="true">→</span>
                 </Link>
                 {sets > 1 && (
                   <span className="set-links">
                     {Array.from({ length: sets }, (_, i) => (
-                      <Link key={i} href={`/quiz/topic/${topic.id}?set=${i + 1}`}>
+                      <Link key={i} href={`/quiz/subject/${subject.slug}?set=${i + 1}`}>
                         {t.setWord} {format.format(i + 1)}
                       </Link>
                     ))}
