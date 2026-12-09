@@ -23,8 +23,8 @@ export const petrobanglaText = {
     trackHeads: ["ট্র্যাক", "পরীক্ষা নেয়", "প্যাটার্ন"],
     tracks: [
       { name: "প্রশাসন (সহকারী ব্যবস্থাপক)", taker: "IBA, ঢাকা বিশ্ববিদ্যালয়", pattern: "৭০টি MCQ (৫টি অপশন) + ৩০ নম্বরের লিখিত · মোট ৯০ মিনিট" },
-      { name: "ফাইন্যান্স ও আইন", taker: "IBA, ঢাকা বিশ্ববিদ্যালয়", pattern: "৬০টি MCQ + ৪০ নম্বরের বিষয়ভিত্তিক লিখিত" },
-      { name: "ইঞ্জিনিয়ারিং / কারিগরি", taker: "BUET", pattern: "৬০টি সাধারণ MCQ + ৪০ নম্বরের বিভাগীয় লিখিত" },
+      { name: "ফাইন্যান্স ও আইন", taker: "IBA, ঢাকা বিশ্ববিদ্যালয়", pattern: "৭০টি MCQ + ৩০ নম্বরের লিখিত" },
+      { name: "ইঞ্জিনিয়ারিং / কারিগরি", taker: "BUET", pattern: "৪০টি সাধারণ MCQ (প্রতিটি ১.৫ নম্বর, মোট ৬০) + ৪০ নম্বরের বিভাগীয় লিখিত" },
     ],
     meritTitle: "মেধা তালিকা যেভাবে তৈরি হয়",
     meritItems: [
@@ -50,15 +50,22 @@ export const petrobanglaText = {
     negativeTitle: "নেগেটিভ মার্কিং নিয়ে সতর্কতা",
     negativeNote:
       "সার্কুলার বা নীতিমালায় নেগেটিভ মার্কিংয়ের কোনো উল্লেখ নেই। কিছু কোচিং ও পুরনো পেপারের পুনঃপ্রকাশে −০.২৫ দেখা যায় — এটি অনিশ্চিত ও অযাচাইকৃত, নিশ্চিত তথ্য হিসেবে ধরে নিও না।",
+    writtenTitle: "কারিগরি পদের লিখিত অংশ নিয়ে একটি নোট",
+    writtenNote:
+      "BUET-এর বিভাগীয় অংশ লিখিত ও সমস্যা-সমাধানভিত্তিক — সার্কিট বিশ্লেষণ, নকশা ও হিসাবের মতো প্রশ্ন সেখানে লিখে সমাধান করতে হয়। অনুশীলনের কারিগরি MCQ সেটগুলো সেই বিষয়গুলোর মৌলিক ধারণার পুনরালোচনা মাত্র — বিভাগীয় লিখিত পরীক্ষার হুবহু অনুকরণ নয়। Mechanical-এর ক্ষেত্রে কোনো আনুষ্ঠানিক সিলেবাস প্রকাশিত হয়নি; এখানকার সেট গাইড-ভিত্তিক অনুমিত সিলেবাস অনুসরণ করে।",
     prepTitle: "অনুশীলনে প্রস্তুতি যেভাবে সাজানো",
     prepIntro:
-      "পেট্রোবাংলা কমপ্লিট কোর্সে সাধারণ ট্র্যাকের প্রতিটি বিষয় সেট আকারে সাজানো আছে, সঙ্গে আছে CSE/IT প্রার্থীদের কারিগরি স্টার্টার মডিউল। আর এই পরীক্ষার নিজস্ব বিষয়ের জন্য অনুশীলনের আলাদা টপিক — জ্বালানি ও পেট্রোবাংলা GK।",
+      "পেট্রোবাংলা কমপ্লিট কোর্সে সাধারণ ট্র্যাকের প্রতিটি বিষয় সেট আকারে সাজানো আছে; সঙ্গে ফাইন্যান্স ট্র্যাক, কারিগরি মৌলিক পুনরালোচনা ও SAE সেট। আর এই পরীক্ষার নিজস্ব বিষয়ের জন্য অনুশীলনের আলাদা টপিক — জ্বালানি ও পেট্রোবাংলা GK।",
     prepPoints: [
-      "সাধারণ ট্র্যাক — বাংলা, English, গণিত, GK, বিজ্ঞান ও ICT-র বিষয়ভিত্তিক কুইজ সেট",
-      "কারিগরি স্টার্টার (CSE/IT) — হার্ডওয়্যার, OS, নেটওয়ার্ক, মেমোরি, DBMS ও ডিজিটাল লজিক",
+      "সাধারণ ট্র্যাক — বাংলা, English, গণিত, GK, বিজ্ঞান ও ICT-র বিষয়ভিত্তিক কুইজ সেট (GK এখন IBA-ধাঁচের English-medium সেটে)",
+      "ফাইন্যান্স ট্র্যাক — Financial Accounting, Finance & Investment, Management & HRM, Marketing ও Economics-এর বিষয়ভিত্তিক সেট",
+      "কারিগরি — CSE/IT স্টার্টার, EEE ও Mechanical-এর মৌলিক পুনরালোচনা, আর SAE (Civil) ডিপ্লোমা স্তরের সেট",
       "জ্বালানি ও পেট্রোবাংলা GK — পেট্রোবাংলা, গ্যাসক্ষেত্র, জ্বালানি খাতের ওপর আলাদা টপিক",
     ],
+    papersPoint:
+      "প্রশ্ন আর্কাইভ — পেট্রোবাংলা ও এর কোম্পানিগুলোর {papers}টি বিগত পেপার, মোট {questions}টি যাচাইকৃত প্রশ্ন। কয়েকটি পেপার আংশিক উদ্ধারকৃত (যেমন Finance ২০২৪-এর ২৩টি যাচাইকৃত প্রশ্ন) — আর্কাইভে প্রতিটি পেপারের পাশে তার প্রকৃত প্রশ্নসংখ্যাই দেখানো আছে, বাড়িয়ে বলা হয়নি।",
     courseCta: "পেট্রোবাংলা কমপ্লিট কোর্স দেখো",
+    papersCta: "বিগত পেপারগুলো দেখো",
     energyCta: "জ্বালানি GK কুইজ দাও",
     questionsWord: "টি প্রশ্ন",
   },
@@ -82,8 +89,8 @@ export const petrobanglaText = {
     trackHeads: ["Track", "Exam set by", "Pattern"],
     tracks: [
       { name: "Administration (Assistant Manager)", taker: "IBA, University of Dhaka", pattern: "70 MCQs (5 options) + 30 marks written · 90 minutes total" },
-      { name: "Finance and Law", taker: "IBA, University of Dhaka", pattern: "60 MCQs + 40 marks of subject written" },
-      { name: "Engineering / Technical", taker: "BUET", pattern: "60 general MCQs + 40 marks of departmental written" },
+      { name: "Finance and Law", taker: "IBA, University of Dhaka", pattern: "70 MCQs + 30 marks of written" },
+      { name: "Engineering / Technical", taker: "BUET", pattern: "40 general MCQs (1.5 marks each, 60 total) + 40 marks of departmental written" },
     ],
     meritTitle: "How the merit list is built",
     meritItems: [
@@ -109,15 +116,22 @@ export const petrobanglaText = {
     negativeTitle: "A caution on negative marking",
     negativeNote:
       "Neither the circular nor the policy mentions negative marking. Some coaching materials and reprints of old papers show −0.25 — that is unverified and unconfirmed; do not treat it as settled fact.",
+    writtenTitle: "A note on the technical posts' written part",
+    writtenNote:
+      "BUET's departmental part is written and problem-solving based — questions such as circuit analysis, design and calculation have to be solved in writing there. The technical MCQ sets on Anushilon are a revision of those subjects' fundamentals only — not replicas of the departmental written exam. For Mechanical, no official syllabus has been published; the set here follows a guide-inferred syllabus.",
     prepTitle: "How the preparation is organised on Anushilon",
     prepIntro:
-      "The Petrobangla Complete Course arranges every general-track subject into sets, with technical starter modules for CSE/IT candidates. And for this exam's signature subject, Anushilon has a dedicated topic — Energy and Petrobangla GK.",
+      "The Petrobangla Complete Course arranges every general-track subject into sets, alongside a Finance track, technical fundamentals revision and SAE sets. And for this exam's signature subject, Anushilon has a dedicated topic — Energy and Petrobangla GK.",
     prepPoints: [
-      "General track — subject quiz sets for Bangla, English, Math, GK, Science and ICT",
-      "Technical starter (CSE/IT) — hardware, OS, networks, memory, DBMS and digital logic",
+      "General track — subject quiz sets for Bangla, English, Math, GK, Science and ICT (GK now in IBA-style English-medium sets)",
+      "Finance track — subject sets for Financial Accounting, Finance & Investment, Management & HRM, Marketing and Economics",
+      "Technical — a CSE/IT starter, EEE and Mechanical fundamentals revision, and diploma-level SAE (Civil) sets",
       "Energy and Petrobangla GK — a dedicated topic on Petrobangla, the gas fields and the energy sector",
     ],
+    papersPoint:
+      "Papers archive — {papers} previous papers from Petrobangla and its companies, {questions} verified questions in total. A few papers were only partly recovered (for example, 23 verified questions of Finance 2024) — the archive shows each paper's true question count, never a rounded-up one.",
     courseCta: "View the Petrobangla Complete Course",
+    papersCta: "Browse the previous papers",
     energyCta: "Take the Energy GK quiz",
     questionsWord: " questions",
   },

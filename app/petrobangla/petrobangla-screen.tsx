@@ -7,10 +7,21 @@ import { useCopy } from "../site-shell";
 import { petrobanglaText } from "../petrobangla-text";
 import "../study.css";
 
-export default function PetrobanglaScreen({ energyCount }: { energyCount: number }) {
+export default function PetrobanglaScreen({
+  energyCount,
+  papersCount,
+  papersQuestions,
+}: {
+  energyCount: number;
+  papersCount: number;
+  papersQuestions: number;
+}) {
   const { language } = useCopy();
   const c = petrobanglaText[language];
   const format = new Intl.NumberFormat(language === "bn" ? "bn-BD" : "en");
+  const papersPoint = c.papersPoint
+    .replace("{papers}", format.format(papersCount))
+    .replace("{questions}", format.format(papersQuestions));
 
   return (
     <main className="frame courses-main petro-main">
@@ -109,6 +120,13 @@ export default function PetrobanglaScreen({ energyCount }: { energyCount: number
 
       <section className="petro-block">
         <Reveal>
+          <h2>{c.writtenTitle}</h2>
+        </Reveal>
+        <p className="petro-caution">{c.writtenNote}</p>
+      </section>
+
+      <section className="petro-block">
+        <Reveal>
           <h2>{c.prepTitle}</h2>
           <p className="practice-intro">{c.prepIntro}</p>
         </Reveal>
@@ -116,10 +134,14 @@ export default function PetrobanglaScreen({ energyCount }: { energyCount: number
           {c.prepPoints.map((point) => (
             <li key={point}>{point}</li>
           ))}
+          <li>{papersPoint}</li>
         </ul>
         <div className="petro-actions">
           <Link className="button primary" href="/courses/petrobangla-complete-2026">
             {c.courseCta}
+          </Link>
+          <Link className="button outline" href="/papers">
+            {c.papersCta}
           </Link>
           <Link className="button outline" href="/quiz/topic/174">
             <IconTarget /> {c.energyCta} · {format.format(energyCount)}

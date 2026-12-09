@@ -56,12 +56,22 @@ export const BANGLA_SERIAL: LectureDef[] = [
 ];
 
 // Petrobangla 2026 combined-circular course. Only modules whose topics
-// hold at least 20 approved questions are wired (verified against the live
-// DB, 2026-12-09) — no shell modules. Two tracks are servable today: the
-// general track (Administration / IBA pattern) and a CSE/IT starter inside
-// the technical track. There is deliberately NO finance track: the bank
-// holds no accounting/finance topics yet, so the course does not
-// advertise one.
+// hold real approved questions are wired (verified against the live DB,
+// 2026-12-09) — no shell modules. Four sections: the general track
+// (Administration / IBA pattern), a finance track (IBA), the technical
+// track (BUET — CSE/IT starter plus EEE/Mechanical fundamentals revision)
+// and a separate SAE (diploma-level) section.
+// Medium rule (Rif, 2026-12-09): the IBA paper asks math and GK in
+// English, so the general track wires ONLY English-medium topics for
+// those parts (math 9, 10, 11 and the dedicated English topics 175-179;
+// GK 185-187, 191-194; science 188; ICT 189) — never the Bangla-medium
+// BCS pools, which stay wired in the BCS/bank courses only. Bangla stays
+// Bangla-medium, as in the real paper.
+// Written-format honesty: BUET's departmental part is written and
+// problem-solving based. The technical MCQ modules are fundamentals
+// revision only — their titles say so, and the course description repeats
+// it. Mechanical has no published official syllabus; its module follows
+// a guide-inferred syllabus and its title says that too.
 export const PETRO_LECTURES: LectureDef[] = [
   { n: 1, titleBn: "বাংলা — সমার্থক শব্দ", titleEn: "Bangla — Synonyms", topicIds: [81], section: { bn: "সাধারণ ট্র্যাক (প্রশাসন / IBA)", en: "General Track (Administration / IBA)" } },
   { n: 2, titleBn: "বাংলা — সন্ধি", titleEn: "Bangla — Sandhi", topicIds: [4] },
@@ -75,31 +85,40 @@ export const PETRO_LECTURES: LectureDef[] = [
   { n: 10, titleBn: "বাংলা — বাক্য শুদ্ধি ও প্রয়োগ-অপপ্রয়োগ", titleEn: "Bangla — Sentence Correction and Usage", topicIds: [80, 77] },
   { n: 11, titleBn: "বাংলা — উপসর্গ", titleEn: "Bangla — Prefixes", topicIds: [139] },
   { n: 12, titleBn: "English — Grammar (IBA-ধাঁচের অনুশীলন)", titleEn: "English — Grammar (IBA-style practice)", topicIds: [15] },
-  { n: 13, titleBn: "গণিত — লাভ ও ক্ষতি", titleEn: "Math — Profit & Loss", topicIds: [11] },
-  { n: 14, titleBn: "গণিত — অনুপাত, সমানুপাত ও অংশীদারি কারবার", titleEn: "Math — Ratio, Proportion and Partnership", topicIds: [131] },
-  { n: 15, titleBn: "গণিত — গড়", titleEn: "Math — Average", topicIds: [135] },
-  { n: 16, titleBn: "গণিত — সরল ও যৌগিক মুনাফা (সুদকষা)", titleEn: "Math — Simple and Compound Interest", topicIds: [61] },
-  { n: 17, titleBn: "গণিত — ভগ্নাংশ, দশমিক ও আবৃত্ত দশমিক", titleEn: "Math — Fractions and Decimals", topicIds: [64] },
-  { n: 18, titleBn: "গণিত — সূচক ও লগারিদম", titleEn: "Math — Indices and Logarithms", topicIds: [62] },
-  { n: 19, titleBn: "গণিত — সমান্তর ও গুণোত্তর ধারা", titleEn: "Math — Arithmetic and Geometric Series", topicIds: [59] },
-  { n: 20, titleBn: "গণিত — গ.সা.গু ও ল.সা.গু", titleEn: "Math — HCF and LCM", topicIds: [132] },
-  { n: 21, titleBn: "গণিত — বিন্যাস ও সমাবেশ", titleEn: "Math — Permutation and Combination", topicIds: [68] },
-  { n: 22, titleBn: "গণিত — সম্ভাবনা", titleEn: "Math — Probability", topicIds: [63] },
-  { n: 23, titleBn: "GK — বাংলাদেশ বিষয়াবলি", titleEn: "GK — Bangladesh Affairs", topicIds: [171] },
-  { n: 24, titleBn: "GK — অর্থনীতি, বাজেট ও পরিকল্পনা", titleEn: "GK — Economy, Budget and Planning", topicIds: [95] },
-  { n: 25, titleBn: "GK — সংবিধান", titleEn: "GK — The Constitution", topicIds: [93] },
-  { n: 26, titleBn: "GK — নদ-নদী ও জলবায়ু", titleEn: "GK — Rivers and Climate", topicIds: [106] },
-  { n: 27, titleBn: "GK — আন্তর্জাতিক বিষয়াবলি", titleEn: "GK — International Affairs", topicIds: [172] },
-  { n: 28, titleBn: "GK — বিশ্বের ভৌগোলিক পরিচিতি ও সীমারেখা", titleEn: "GK — World Geography and Borders", topicIds: [43] },
-  { n: 29, titleBn: "GK — জ্বালানি ও পেট্রোবাংলা GK", titleEn: "GK — Energy and Petrobangla GK", topicIds: [174] },
-  { n: 30, titleBn: "বিজ্ঞান — অম্ল, ক্ষার ও লবণ", titleEn: "Science — Acids, Bases and Salts", topicIds: [149] },
+  { n: 13, titleBn: "English — IBA Vocabulary & Usage", titleEn: "English — IBA Vocabulary & Usage", topicIds: [190] },
+  { n: 14, titleBn: "Math — Percentage", titleEn: "Math — Percentage", topicIds: [9] },
+  { n: 15, titleBn: "Math — Time & Work", titleEn: "Math — Time & Work", topicIds: [10] },
+  { n: 16, titleBn: "Math — Profit & Loss", titleEn: "Math — Profit & Loss", topicIds: [11] },
+  { n: 17, titleBn: "Math — Average", titleEn: "Math — Average", topicIds: [175] },
+  { n: 18, titleBn: "Math — Ratio, Proportion & Partnership", titleEn: "Math — Ratio, Proportion & Partnership", topicIds: [176] },
+  { n: 19, titleBn: "Math — Simple & Compound Interest", titleEn: "Math — Simple & Compound Interest", topicIds: [177] },
+  { n: 20, titleBn: "Math — Algebra, Equations & Inequalities", titleEn: "Math — Algebra, Equations & Inequalities", topicIds: [178] },
+  { n: 21, titleBn: "Math — Speed, Distance, Trains & Boats", titleEn: "Math — Speed, Distance, Trains & Boats", topicIds: [179] },
+  { n: 22, titleBn: "GK — বাংলাদেশ বিষয়াবলি (IBA)", titleEn: "GK — Bangladesh Affairs (IBA)", topicIds: [185] },
+  { n: 23, titleBn: "GK — অর্থনীতি ও বাজেট (IBA)", titleEn: "GK — Economy & Budget (IBA)", topicIds: [191] },
+  { n: 24, titleBn: "GK — সংবিধান (IBA)", titleEn: "GK — Constitution (IBA)", topicIds: [192] },
+  { n: 25, titleBn: "GK — নদ-নদী, জলবায়ু ও পরিবেশ (IBA)", titleEn: "GK — Rivers, Climate & Environment (IBA)", topicIds: [193] },
+  { n: 26, titleBn: "GK — আন্তর্জাতিক বিষয়াবলি (IBA)", titleEn: "GK — International Affairs (IBA)", topicIds: [186] },
+  { n: 27, titleBn: "GK — বিশ্ব ভূগোল (IBA)", titleEn: "GK — World Geography (IBA)", topicIds: [194] },
+  { n: 28, titleBn: "GK — জ্বালানি ও পেট্রোবাংলা GK (English)", titleEn: "GK — Energy & Petrobangla GK (English)", topicIds: [187] },
+  { n: 29, titleBn: "বিজ্ঞান — সাধারণ বিজ্ঞান (IBA)", titleEn: "Science — General Science (IBA)", topicIds: [188] },
+  { n: 30, titleBn: "ICT — কম্পিউটার ও তথ্য প্রযুক্তি (IBA)", titleEn: "ICT — Computer & ICT (IBA)", topicIds: [189] },
   { n: 31, titleBn: "ICT — কম্পিউটার হার্ডওয়্যার ও আর্কিটেকচার", titleEn: "ICT — Computer Hardware and Architecture", topicIds: [51] },
   { n: 32, titleBn: "ICT — অপারেটিং সিস্টেম ও সফটওয়্যার", titleEn: "ICT — Operating Systems and Software", topicIds: [53] },
   { n: 33, titleBn: "ICT — কম্পিউটার নেটওয়ার্ক ও প্রটোকল", titleEn: "ICT — Computer Networks and Protocols", topicIds: [54] },
   { n: 34, titleBn: "ICT — কম্পিউটার মেমোরি ও স্টোরেজ", titleEn: "ICT — Computer Memory and Storage", topicIds: [55] },
   { n: 35, titleBn: "ICT — ডেটাবেজ ও এসকিউএল (DBMS)", titleEn: "ICT — Databases and SQL (DBMS)", topicIds: [154] },
   { n: 36, titleBn: "ICT — সংখ্যা পদ্ধতি ও ডিজিটাল লজিক", titleEn: "ICT — Number Systems and Digital Logic", topicIds: [57] },
-  { n: 37, titleBn: "ICT — ইনপুট ও আউটপুট ডিভাইস", titleEn: "ICT — Input and Output Devices", topicIds: [56], section: { bn: "কারিগরি ট্র্যাক (BUET) — CSE/IT স্টার্টার", en: "Technical Track (BUET) — CSE/IT Starter" } },
+  { n: 37, titleBn: "ফাইন্যান্স — Financial Accounting", titleEn: "Finance — Financial Accounting", topicIds: [180], section: { bn: "ফাইন্যান্স ট্র্যাক (IBA)", en: "Finance Track (IBA)" } },
+  { n: 38, titleBn: "ফাইন্যান্স — Finance & Investment", titleEn: "Finance — Finance & Investment", topicIds: [181] },
+  { n: 39, titleBn: "ফাইন্যান্স — Management & HRM", titleEn: "Finance — Management & HRM", topicIds: [182] },
+  { n: 40, titleBn: "ফাইন্যান্স — Marketing", titleEn: "Finance — Marketing", topicIds: [183] },
+  { n: 41, titleBn: "ফাইন্যান্স — Economics", titleEn: "Finance — Economics", topicIds: [184] },
+  { n: 42, titleBn: "ICT — ইনপুট ও আউটপুট ডিভাইস", titleEn: "ICT — Input and Output Devices", topicIds: [56], section: { bn: "কারিগরি ট্র্যাক (BUET)", en: "Technical Track (BUET)" } },
+  { n: 43, titleBn: "কারিগরি — Electrical Circuits & Machines (মৌলিক পুনরালোচনা)", titleEn: "Technical — Electrical Circuits & Machines (Fundamentals Revision)", topicIds: [195] },
+  { n: 44, titleBn: "কারিগরি — Power System Basics (মৌলিক পুনরালোচনা)", titleEn: "Technical — Power System Basics (Fundamentals Revision)", topicIds: [196] },
+  { n: 45, titleBn: "কারিগরি — Mechanical Engineering Basics (মৌলিক পুনরালোচনা · গাইড-ভিত্তিক সিলেবাস)", titleEn: "Technical — Mechanical Engineering Basics (Fundamentals Revision · Guide-inferred Syllabus)", topicIds: [197] },
+  { n: 46, titleBn: "SAE — Civil Engineering Basics (ডিপ্লোমা স্তর)", titleEn: "SAE — Civil Engineering Basics (Diploma Level)", topicIds: [198], section: { bn: "উপ-সহকারী প্রকৌশলী (SAE) ট্র্যাক", en: "Sub-Assistant Engineer (SAE) Track" } },
 ];
 
 export const COURSES: CourseDef[] = [
@@ -183,18 +202,20 @@ export const COURSES: CourseDef[] = [
     titleEn: "Petrobangla Complete Course (2026 Circular)",
     tagBn: "পেট্রোবাংলা · ২০২৬ সম্মিলিত সার্কুলার",
     tagEn: "Petrobangla · 2026 Combined Circular",
-    descBn: "২০২৬ সালের সম্মিলিত সার্কুলারের (৭৫৩ পদ) পরীক্ষার জন্য সাজানো কোর্স — প্রশাসনের সাধারণ ট্র্যাকের সব বিষয় আর CSE/IT কারিগরি স্টার্টার, অনুশীলনের নিজস্ব জ্বালানি ও পেট্রোবাংলা GK টপিকসহ।",
-    descEn: "A course organised for the 2026 combined circular (753 posts) — every subject of the Administration general track plus a CSE/IT technical starter, including Anushilon's own Energy and Petrobangla GK topic.",
+    descBn: "২০২৬ সালের সম্মিলিত সার্কুলারের (৭৫৩ পদ) পরীক্ষার জন্য সাজানো কোর্স — প্রশাসনের সাধারণ ট্র্যাক, ফাইন্যান্স ট্র্যাক, কারিগরি মৌলিক পুনরালোচনা আর SAE (Civil) সেট, অনুশীলনের নিজস্ব জ্বালানি ও পেট্রোবাংলা GK টপিকসহ। একটি জরুরি নোট: BUET-এর বিভাগীয় অংশ লিখিত ও সমস্যা-সমাধানভিত্তিক — এই কোর্সের কারিগরি MCQ সেটগুলো সেই বিষয়গুলোর মৌলিক ধারণার পুনরালোচনা মাত্র, বিভাগীয় লিখিত পরীক্ষার হুবহু অনুকরণ নয়।",
+    descEn: "A course organised for the 2026 combined circular (753 posts) — the Administration general track, a Finance track, technical fundamentals revision and SAE (Civil) sets, including Anushilon's own Energy and Petrobangla GK topic. One important note: BUET's departmental part is written and problem-solving based — this course's technical MCQ sets are a revision of those subjects' fundamentals only, not replicas of the departmental written exam.",
     learnBn: [
       "IBA-ধাঁচের সাধারণ অংশ — বাংলা, English, গণিত, GK, বিজ্ঞান ও ICT বিষয়ভিত্তিক সেটে",
+      "ফাইন্যান্স ট্র্যাক — Financial Accounting, Finance & Investment, Management & HRM, Marketing ও Economics",
       "জ্বালানি ও পেট্রোবাংলা GK — এই পরীক্ষার নিজস্ব বিষয়ে আলাদা টপিক",
-      "CSE/IT প্রার্থীদের জন্য কারিগরি স্টার্টার মডিউল",
+      "কারিগরি — CSE/IT স্টার্টার, EEE ও Mechanical-এর মৌলিক পুনরালোচনা, আর SAE (Civil) ডিপ্লোমা স্তরের সেট",
       "প্রতিটি সেটে অগ্রগতি মাপা আর ভুলের খাতায় দুর্বলতা শোধরানো",
     ],
     learnEn: [
       "The IBA-style general part — Bangla, English, Math, GK, Science and ICT in subject sets",
+      "Finance track — Financial Accounting, Finance & Investment, Management & HRM, Marketing and Economics",
       "Energy and Petrobangla GK — a dedicated topic for this exam's signature subject",
-      "Technical starter modules for CSE/IT candidates",
+      "Technical — a CSE/IT starter, EEE and Mechanical fundamentals revision, and diploma-level SAE (Civil) sets",
       "Progress measured on every set, with weaknesses repaired in the Mistake Notebook",
     ],
     lectures: PETRO_LECTURES,
