@@ -2,6 +2,7 @@
 
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
+import { getQuestionBadges, type QuestionBadge } from "./provenance";
 import { gradeAttempt } from "./quiz-core";
 import { subjectForSlug } from "./subjects";
 import type { QuizMode } from "./data";
@@ -18,6 +19,9 @@ export type ReviewItem = {
   explanation: string | null;
   imageUrl: string | null;
   optionsAreImages: boolean;
+  // Provenance badge for the results review cards; null when the
+  // question never appeared in a real past paper.
+  badge: QuestionBadge | null;
 };
 
 export type SubmitResult = {
@@ -69,7 +73,14 @@ export async function submitAttempt(input: {
     .in("id", ids);
   if (error || !rows) return { error: "unavailable" };
   const { review, correct } = gradeAttempt(rows as AnswerRow[], answers);
-  const result: SubmitResult = { saved: false, correct, total: review.length, review };
+  // Provenance badges ride along so the results review cards can show
+  // them; grading itself never looks at them.
+  const badges = await getQuestionBadges(review.map((item) => item.questionId));
+  const badgedReview: ReviewItem[] = review.map((item) => ({
+    ...item,
+    badge: badges.get(item.questionId) ?? null,
+  }));
+  const result: SubmitResult = { saved: false, correct, total: review.length, review: badgedReview };
 
   const {
     data: { user },

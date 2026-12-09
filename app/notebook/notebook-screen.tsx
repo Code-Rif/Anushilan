@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { NotebookEntry } from "@/lib/study/data";
 import { useCopy } from "../site-shell";
+import ProvenanceBadges from "../quiz/provenance-badges";
 import "../study.css";
 
 export default function NotebookScreen({ entries }: { entries: NotebookEntry[] }) {
@@ -28,6 +29,7 @@ export default function NotebookScreen({ entries }: { entries: NotebookEntry[] }
                   <img className="question-figure" src={entry.imageUrl} alt={t.figureAlt} loading="lazy" />
                 )}
                 <p className="question">{entry.question}</p>
+                {entry.badge && <ProvenanceBadges badge={entry.badge} />}
                 <p className="review-flag">
                   {entry.status === "wrong" ? t.statusWrong : t.statusSkipped}
                 </p>

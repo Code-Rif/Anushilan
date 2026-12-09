@@ -111,6 +111,15 @@
 .quiz-flag-toggle { flex: none; border: 1px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .quiz-flag-toggle:hover { border-color: #e9b558; color: var(--ink); }
 .quiz-flag-toggle.is-on { background: #e9b558; border-color: #e9b558; color: #143e35; }
+/* ——— Provenance badges (approved mockup, 2026-12-10) ——— */
+.prov-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.prov-pill { display: inline-block; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fcfbf5; font-size: .8rem; font-weight: 620; line-height: 1.5; }
+.prov-subject { background: #235747; border-color: #235747; color: #fff0c5; }
+.prov-paper { background: #eff1e5; }
+.prov-flame { display: inline-block; padding: 3px 10px; border: 1px solid #e9b558; border-radius: 999px; background: #e9b558; color: #4c3205; font-size: .8rem; font-weight: 800; line-height: 1.5; }
+.prov-label { font-size: .82rem; font-weight: 700; color: var(--muted); }
+.prov-more { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.prov-more:hover { border-color: #e9b558; }
 .quiz-pagenav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
 .quiz-pagenav .button:disabled { opacity: .45; cursor: not-allowed; }
 .quiz-check-summary { margin-top: 18px; background: rgba(147, 57, 42, .08); border: 1px solid rgba(147, 57, 42, .35); border-radius: 12px; padding: 12px 16px; }

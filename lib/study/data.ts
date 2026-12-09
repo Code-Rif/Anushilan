@@ -1,6 +1,7 @@
 import "server-only";
 import { createAuthClient } from "@/lib/supabase/server";
 import { lessonIds } from "./lessons";
+import { getQuestionBadges, type QuestionBadge } from "./provenance";
 import { SET_SIZE, chunkIds, topicFocus, type TopicAccuracy } from "./quiz-core";
 import { SUBJECTS, SUBJECT_MIN_QUESTIONS, subjectForSlug, subjectName } from "./subjects";
 
@@ -24,6 +25,11 @@ export type QuizQuestion = {
   // each entry of `options` is an image URL instead of text.
   imageUrl: string | null;
   optionsAreImages: boolean;
+  // Provenance badge (which real past papers this question appeared in),
+  // or null when the question has no paper appearance — written questions
+  // render no badge row at all. Filled by attachBadges, never by the row
+  // mappers.
+  badge: QuestionBadge | null;
 };
 
 export type QuizData = {
@@ -66,7 +72,17 @@ function toQuizQuestion(row: QuestionRow): QuizQuestion {
     options: toOptions(row.options),
     imageUrl: row.image_url ?? null,
     optionsAreImages: row.options_are_images ?? false,
+    badge: null,
   };
+}
+
+// Fill each served question's provenance badge (see provenance.ts). Only
+// the questions actually served are looked up, so sliced sets stay cheap.
+async function attachBadges(questions: QuizQuestion[]): Promise<QuizQuestion[]> {
+  if (questions.length === 0) return questions;
+  const badges = await getQuestionBadges(questions.map((q) => q.id));
+  if (badges.size === 0) return questions;
+  return questions.map((q) => ({ ...q, badge: badges.get(q.id) ?? null }));
 }
 
 function toOptions(value: unknown): string[] {
@@ -256,8 +272,9 @@ export async function loadTopicQuiz(topicId: number, slice?: QuizSlice): Promise
   if (!topic) return null;
   const all = await fetchQuestions({ topicId });
   if (!all) return null;
-  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
-  if (questions.length === 0) return null;
+  const sliced = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (sliced.length === 0) return null;
+  const questions = await attachBadges(sliced);
   return {
     mode: "topic",
     title: (topic.name as string) + (slice ? slice.suffix : ""),
@@ -272,8 +289,9 @@ export async function loadTopicQuiz(topicId: number, slice?: QuizSlice): Promise
 export async function loadLibraryQuiz(group: string, slice?: QuizSlice): Promise<QuizData | null> {
   const all = await fetchQuestions({ libraryGroup: group });
   if (!all) return null;
-  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
-  if (questions.length === 0) return null;
+  const sliced = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (sliced.length === 0) return null;
+  const questions = await attachBadges(sliced);
   return {
     mode: "library",
     title: group + (slice ? slice.suffix : ""),
@@ -303,8 +321,9 @@ export async function loadSubjectQuiz(slug: string, slice?: QuizSlice): Promise<
   const topicIds = topicRows.map((row) => (row as { id: number }).id);
   const all = await fetchQuestions({ topicIds });
   if (!all) return null;
-  const questions = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
-  if (questions.length === 0) return null;
+  const sliced = slice ? all.slice(slice.offset, slice.offset + slice.limit) : all;
+  if (sliced.length === 0) return null;
+  const questions = await attachBadges(sliced);
   return {
     mode: "subject",
     title: meta.bn + (slice ? slice.suffix : ""),
@@ -336,7 +355,7 @@ export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
     .order("position")
     .limit(1000);
   if (error || !data) return null;
-  const questions = data
+  const served = data
     .map((row) => firstOf((row as { questions: unknown }).questions))
     .filter(
       (q): q is Record<string, unknown> => q !== null && q.status === "approved",
@@ -347,8 +366,10 @@ export async function loadPaperQuiz(paperId: number): Promise<QuizData | null> {
       options: toOptions(q.options),
       imageUrl: (q.image_url as string | null) ?? null,
       optionsAreImages: (q.options_are_images as boolean | undefined) ?? false,
+      badge: null,
     }));
-  if (questions.length === 0) return null;
+  if (served.length === 0) return null;
+  const questions = await attachBadges(served);
   return {
     mode: "paper",
     title: paper.title as string,
@@ -385,6 +406,7 @@ async function fetchQuestionIds(filter: {
     options: [],
     imageUrl: null,
     optionsAreImages: false,
+    badge: null,
   }));
 }
 
@@ -452,8 +474,9 @@ export async function getEnrollments(userId: string): Promise<string[] | null> {
 }
 
 export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {
-  const questions = await fetchQuestions({ topicOnly: true });
-  if (!questions) return null;
+  const all = await fetchQuestions({ topicOnly: true });
+  if (!all) return null;
+  const questions = await attachBadges(shuffled(all).slice(0, count));
   return {
     mode: "quick_mix",
     title: "Quick Mix",
@@ -461,7 +484,7 @@ export async function loadQuickMixQuiz(count = 20): Promise<QuizData | null> {
     libraryGroup: null,
     paperId: null,
     subject: null,
-    questions: shuffled(questions).slice(0, count),
+    questions,
   };
 }
 
@@ -480,7 +503,7 @@ export async function loadNotebookQuiz(userId: string): Promise<QuizData | null>
     .map((row) => firstOf((row as { questions: unknown }).questions))
     .filter((q): q is Record<string, unknown> => q !== null)
     .map((q) => q as unknown as QuestionRow);
-  const questions = dedupeByText(rows).map(toQuizQuestion);
+  const questions = await attachBadges(dedupeByText(rows).map(toQuizQuestion));
   return {
     mode: "notebook",
     title: "Mistake Notebook",
@@ -500,6 +523,9 @@ export type NotebookEntry = {
   correctIndex: number;
   imageUrl: string | null;
   optionsAreImages: boolean;
+  // Provenance badge, as on QuizQuestion — null when the question never
+  // appeared in a real past paper.
+  badge: QuestionBadge | null;
 };
 
 export async function getNotebookEntries(userId: string): Promise<NotebookEntry[] | null> {
@@ -513,8 +539,8 @@ export async function getNotebookEntries(userId: string): Promise<NotebookEntry[
     .order("updated_at", { ascending: false })
     .limit(200);
   if (error || !data) return null;
-  return data
-    .map((row) => {
+  const entries = data
+    .map((row): NotebookEntry | null => {
       const typed = row as { status: "wrong" | "skipped"; questions: unknown };
       const question = firstOf(typed.questions) as {
         id: number;
@@ -533,9 +559,13 @@ export async function getNotebookEntries(userId: string): Promise<NotebookEntry[
         correctIndex: question.correct_index,
         imageUrl: question.image_url ?? null,
         optionsAreImages: question.options_are_images ?? false,
-      } satisfies NotebookEntry;
+        badge: null,
+      };
     })
     .filter((entry): entry is NotebookEntry => entry !== null);
+  const badges = await getQuestionBadges(entries.map((entry) => entry.questionId));
+  if (badges.size === 0) return entries;
+  return entries.map((entry) => ({ ...entry, badge: badges.get(entry.questionId) ?? null }));
 }
 
 export async function getCompletedLessonIds(userId: string): Promise<string[] | null> {

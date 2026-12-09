@@ -13,6 +13,7 @@ import {
   type StatusCounts,
 } from "@/lib/study/quiz-core";
 import { useCopy } from "../site-shell";
+import ProvenanceBadges from "./provenance-badges";
 import "../study.css";
 
 type Phase = "taking" | "submitting" | "done";
@@ -254,6 +255,7 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
               <p className="question">
                 {format.format(i + 1)}. {item.question}
               </p>
+              {item.badge && <ProvenanceBadges badge={item.badge} />}
               <ul className="review-options">
                 {item.options.map((option, optionIndex) => {
                   const isCorrect = optionIndex === item.correctIndex;
@@ -438,6 +440,7 @@ export default function QuizRunner({ quiz }: { quiz: QuizData }) {
                   <span aria-hidden="true">⚑</span> {t.markReview}
                 </button>
               </div>
+              {question.badge && <ProvenanceBadges badge={question.badge} />}
               <fieldset className="answer-options stack">
                 <legend>{t.choose}</legend>
                 {question.options.map((option, optionIndex) => (
