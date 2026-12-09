@@ -154,10 +154,10 @@ export async function saveQuestion(input: QuestionInput): Promise<StaffActionRes
   if (!ctx) return { ok: false, error: "forbidden" };
   const question = input.question.trim();
   const options = input.options.map((o) => o.trim());
-  if (!question || options.length !== 4 || options.some((o) => !o)) {
+  if (!question || (options.length !== 4 && options.length !== 5) || options.some((o) => !o)) {
     return { ok: false, error: "invalid" };
   }
-  if (!Number.isInteger(input.correctIndex) || input.correctIndex < 0 || input.correctIndex > 3) {
+  if (!Number.isInteger(input.correctIndex) || input.correctIndex < 0 || input.correctIndex > 4) {
     return { ok: false, error: "invalid" };
   }
   if (!Number.isInteger(input.topicId) || input.topicId <= 0) return { ok: false, error: "invalid" };

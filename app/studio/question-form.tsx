@@ -19,7 +19,7 @@ export default function QuestionForm({
   const [topicId, setTopicId] = useState<number>(existing?.topicId ?? topics[0]?.id ?? 0);
   const [question, setQuestion] = useState(existing?.question ?? "");
   const [options, setOptions] = useState<string[]>(
-    existing ? [...existing.options, "", "", "", ""].slice(0, 4) : ["", "", "", ""],
+    existing ? [...existing.options].slice(0, 5) : ["", "", "", ""],
   );
   const [correctIndex, setCorrectIndex] = useState(existing?.correctIndex ?? 0);
   const [explanation, setExplanation] = useState(existing?.explanation ?? "");
@@ -31,12 +31,19 @@ export default function QuestionForm({
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
 
   async function submit(intent: QuestionInput["intent"]) {
+    // A 5th option slot left empty means a 4-option question.
+    const finalOptions =
+      options.length === 5 && options[4].trim() === "" ? options.slice(0, 4) : options;
+    if (correctIndex >= finalOptions.length) {
+      setState("error");
+      return;
+    }
     setState("busy");
     const result = await saveQuestion({
       id: existing?.id,
       topicId,
       question,
-      options,
+      options: finalOptions,
       correctIndex,
       explanation,
       imageUrl,
@@ -95,6 +102,26 @@ export default function QuestionForm({
             />
           </label>
         ))}
+        {options.length === 4 ? (
+          <button
+            type="button"
+            className="button outline"
+            onClick={() => setOptions([...options, ""])}
+          >
+            + পঞ্চম অপশন যোগ করো (IBA-ধাঁচের প্রশ্নের জন্য)
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="button outline"
+            onClick={() => {
+              setOptions(options.slice(0, 4));
+              if (correctIndex === 4) setCorrectIndex(0);
+            }}
+          >
+            পঞ্চম অপশন সরিয়ে দাও
+          </button>
+        )}
       </fieldset>
       <label>
         ব্যাখ্যা (কেন এই উত্তরটি সঠিক)

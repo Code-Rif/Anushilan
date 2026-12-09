@@ -285,3 +285,25 @@ describe("topicFocus (weak-topic accuracy)", () => {
     expect(topicFocus([])).toEqual({ spotlight: [], ranked: [], learning: [] });
   });
 });
+
+describe("five-option questions (IBA/Petrobangla papers)", () => {
+  const fiveRow = row(9, 4, { options: ["a", "b", "c", "d", "কোনোটিই নয়"] });
+
+  it("toOptions keeps all five options", () => {
+    expect(toOptions(["a", "b", "c", "d", "e"])).toEqual(["a", "b", "c", "d", "e"]);
+  });
+
+  it("grades a 5th-option answer correct when it is the key", () => {
+    const { review, correct, total } = gradeAttempt([fiveRow], [{ questionId: 9, selected: 4 }]);
+    expect(total).toBe(1);
+    expect(correct).toBe(1);
+    expect(review[0].isCorrect).toBe(true);
+    expect(review[0].options).toHaveLength(5);
+  });
+
+  it("grades a 5th-option answer incorrect when the key is elsewhere", () => {
+    const other = row(10, 1, { options: ["a", "b", "c", "d", "e"] });
+    const { correct } = gradeAttempt([other], [{ questionId: 10, selected: 4 }]);
+    expect(correct).toBe(0);
+  });
+});

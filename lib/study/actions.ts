@@ -54,7 +54,7 @@ export async function submitAttempt(input: {
     .filter(
       (a) =>
         Number.isInteger(a.questionId) &&
-        (a.selected === null || (Number.isInteger(a.selected) && a.selected >= 0 && a.selected <= 3)),
+        (a.selected === null || (Number.isInteger(a.selected) && a.selected >= 0 && a.selected <= 4)),
     )
     .slice(0, 300);
   if (answers.length === 0) return { error: "unavailable" };
