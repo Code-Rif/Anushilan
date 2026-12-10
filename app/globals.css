@@ -30,15 +30,15 @@ button, summary { cursor: pointer; }
 .frame { width: min(1120px, calc(100% - 80px)); margin-inline: auto; }
 .masthead { position: sticky; top: 0; z-index: 50; background: rgba(255, 254, 249, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); box-shadow: 0 6px 24px rgba(21, 62, 52, .06); }
 .masthead-inner, .masthead-actions, .site-nav, .wordmark, .hero-actions { display: flex; align-items: center; }
-.masthead-inner { min-height: 78px; gap: 44px; }
+.masthead-inner { min-height: 78px; gap: 20px; }
 .wordmark { gap: 11px; font-size: 1.65rem; font-weight: 750; letter-spacing: -.045em; }
 .book-mark { width: 32px; height: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0; }
 .book-mark i { width: 13px; height: 20px; background: currentColor; transform: skewY(16deg); border-radius: 2px 1px 1px 3px; }
 .book-mark i + i { transform: skewY(-16deg); border-radius: 1px 2px 3px 1px; }
-.site-nav { gap: 26px; font-size: .94rem; font-weight: 550; color: var(--muted); }
+.site-nav { gap: 15px; font-size: .9rem; font-weight: 550; color: var(--muted); }
 .site-nav a, .top-login { padding-block: 10px; }
 .site-nav a:hover, .top-login:hover, .text-link:hover, .form-switch a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.masthead-actions { margin-left: auto; gap: 20px; }
+.masthead-actions { margin-left: auto; gap: 14px; }
 .language-picker { display: flex; background: #f3f3ea; border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
 .language-picker button { min-height: 34px; padding: 3px 10px; font-size: .82rem; font-weight: 620; border-radius: 3px; }
 .language-picker button[aria-pressed=true] { color: white; background: var(--ink); }
@@ -144,7 +144,11 @@ h2 { font-size: 1.25rem; font-weight: 660; line-height: 1.5; }
   .masthead-inner { min-height: auto; flex-wrap: wrap; gap: 0; padding-block: 10px 0; }
   .wordmark { font-size: 1.35rem; gap: 6px; }.wordmark > .book-mark { width: 25px; }
   .masthead-actions { gap: 10px; }.language-picker button { padding-inline: 7px; }.top-login { gap: 4px; font-size: .84rem; }
-  .site-nav { order: 3; width: 100%; gap: 22px; font-size: .86rem; }
+  .site-nav { order: 3; width: 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 8px; font-size: .86rem; padding-block: 10px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%); }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .masthead .site-nav a { flex: 0 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding-block: 7px; padding-inline: 13px; }
+  .masthead .site-nav a[aria-current="page"] { border-color: #d9b96a; }
   .home-main { padding-block: 18px 32px; }.hero { grid-template-columns: 1fr; }
   .hero-copy { padding: 26px 22px 22px; }.hero-copy > p { margin: 10px 0 16px; }
   .hero-actions { gap: 7px 15px; }.book-scene { min-height: 175px; }
@@ -211,7 +215,7 @@ html { scrollbar-width: thin; scrollbar-color: #2f7d5f #eceade; }
 .reveal.in { opacity: 1; transform: none; }
 
 /* Header: icon nav + wordmark life */
-.site-nav a { display: inline-flex; align-items: center; gap: 7px; border-radius: 8px; padding-inline: 6px; transition: color .2s ease, background .2s ease; }
+.site-nav a { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding-inline: 4px; white-space: nowrap; transition: color .2s ease, background .2s ease; }
 .site-nav a:hover { color: var(--ink); text-decoration: none; background: rgba(47, 125, 95, .08); }
 .site-nav a[aria-current="page"] { color: var(--ink); background: rgba(233, 181, 88, .18); }
 .nav-ic { width: 17px; height: 17px; transition: transform .25s ease, color .25s ease; }
@@ -347,3 +351,60 @@ html { scrollbar-width: thin; scrollbar-color: #2f7d5f #eceade; }
 .bg-fx .fx-icon svg { width: 100%; height: 100%; display: block; }
 @keyframes fxFloat { from { transform: translateY(16px) rotate(-5deg); } to { transform: translateY(-26px) rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .bg-fx .fx-icon { animation: none; } }
+
+/* Visual pass 4 (homepage polish, approved mockup): condensed one-row
+   masthead, and the ambient background set to the mockup's recipe —
+   soft green/gold glows (≈7–10% at peak) plus a faint graph-paper grid
+   that is strongest at the top of the page and fades out downward.
+   The hero scene keeps its own background; this layer sits behind
+   the whole page and never repaints it. */
+.bg-fx i:nth-child(1) { background: radial-gradient(circle, rgba(47, 125, 95, .14), transparent 65%); }
+.bg-fx i:nth-child(2) { background: radial-gradient(circle, rgba(233, 181, 88, .17), transparent 65%); }
+.bg-fx i:nth-child(3) { background: radial-gradient(circle, rgba(147, 57, 42, .11), transparent 65%); animation-duration: 34s; }
+.bg-fx::before { background: none; background-image: linear-gradient(rgba(21, 62, 52, .055) 1px, transparent 1px), linear-gradient(90deg, rgba(21, 62, 52, .055) 1px, transparent 1px); background-size: 26px 26px; animation: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 78%); mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 78%); }
+.bg-fx::after { background-image: none; animation: none; }
+/* The older reduced-motion rule (.bg-fx i) loses on specificity to the
+   per-glow animation shorthands, so restate it at matching strength. */
+@media (prefers-reduced-motion: reduce) {
+  .bg-fx i:nth-child(1), .bg-fx i:nth-child(2), .bg-fx i:nth-child(3) { animation: none; }
+}
+
+/* Masthead: the full row (wordmark + 8 links + language picker +
+   login) stays on one line on desktop, icons included — Rif's call
+   (2026-12-10) after reviewing the text-only version. With an icon
+   beside every link the row's min-content is ≈1,276px at the old
+   spacing, wider than the 1,120px content frame, so the masthead
+   gets its own wider measure (1,360px) and the tightening tiers
+   below absorb the rest; the header runs a little wider than the
+   page column, as headers commonly do. The one-row form holds from
+   1100px up; below that the two-row form takes over. */
+@media (min-width: 1100px) {
+  .masthead-inner { width: min(1360px, calc(100% - 40px)); }
+}
+@media (max-width: 1250px) {
+  .masthead-inner { gap: 16px; }
+  .site-nav { gap: 11px; font-size: .87rem; }
+  .nav-ic { width: 15px; height: 15px; }
+  .masthead .wordmark { font-size: 1.45rem; }
+}
+@media (max-width: 1080px) {
+  .masthead-inner { gap: 12px; }
+  .site-nav { gap: 9px; font-size: .84rem; }
+  .masthead .site-nav a { gap: 5px; padding-inline: 4px; }
+  .masthead-actions { gap: 10px; }
+  .language-picker button { padding-inline: 7px; }
+}
+
+/* Below 1100px the one-row header cannot fit with icons even at the
+   tightest tier, so the masthead takes the same two-row form as on
+   phones: wordmark + actions on row one, the links as one scrollable
+   pill row below. */
+@media (max-width: 1099px) {
+  .masthead-inner { min-height: auto; flex-wrap: wrap; gap: 0; padding-block: 10px 0; }
+  .site-nav { order: 3; width: 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; gap: 8px; font-size: .86rem; padding-block: 10px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 30px), transparent 100%); }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .masthead .site-nav a { flex: 0 0 auto; background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding-block: 7px; padding-inline: 13px; }
+  .masthead .site-nav a[aria-current="page"] { border-color: #d9b96a; }
+}
