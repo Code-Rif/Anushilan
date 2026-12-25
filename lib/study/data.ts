@@ -44,7 +44,7 @@ export type QuizData = {
 
 export type TopicSummary = { id: number; name: string; count: number };
 export type LibrarySummary = { group: string; slug: string; count: number };
-export type SubjectSummary = { slug: string; count: number };
+export type SubjectSummary = { slug: string; count: number; topics: TopicSummary[] };
 
 export const libraryGroups = [
   { group: "Video 1", slug: "video-1" },
@@ -218,9 +218,21 @@ export async function getPracticeIndex(): Promise<{
   // Subject sections for /practice, in syllabus order. The standing
   // minimum-20 rule is enforced here: a subject below the floor is not
   // offered to students at all (all 12 clear it today).
+  // Per-subject topic lists for the practice cards' topic pills, in the
+  // topics' sort order. Only topics holding approved questions appear
+  // (Quick Mix holds none and stays a separate mode, never a pill).
+  const topicsBySubject = new Map<string, TopicSummary[]>();
+  for (const topic of topics) {
+    const subject = subjectByTopic.get(topic.id);
+    if (!subject) continue;
+    const list = topicsBySubject.get(subject) ?? [];
+    list.push(topic);
+    topicsBySubject.set(subject, list);
+  }
   const subjects = SUBJECTS.map(({ slug }) => ({
     slug,
     count: subjectCounts.get(slug)?.size ?? 0,
+    topics: topicsBySubject.get(slug) ?? [],
   })).filter((subject) => subject.count >= SUBJECT_MIN_QUESTIONS);
   return {
     topics,

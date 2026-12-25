@@ -171,6 +171,33 @@
 .answer-options label { transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
 .answer-options label:hover { border-color: #2f7d5f; box-shadow: 0 6px 16px rgba(21, 62, 52, .10); }
 
+/* B Glow subject cards (Rif-approved mockup, 2026-12-25) */
+.subject-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); margin-top: 16px; }
+.subject-card { background: var(--paper); border: 1px solid #e3ddc8; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.subject-card:hover { transform: translateY(-3px); border-color: #e9b558; box-shadow: 0 12px 28px rgba(20, 62, 53, .16), 0 0 0 3px rgba(233, 181, 88, .22), 0 0 26px rgba(233, 181, 88, .28); }
+.subject-card-top { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.subject-icon { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(145deg, #143e35, #1e5a4b); color: #f7ca93; box-shadow: inset 0 0 0 1px rgba(247, 202, 147, .35), 0 6px 14px rgba(20, 62, 53, .25); }
+.subject-icon svg { width: 28px; height: 28px; }
+.subject-card-head { min-width: 0; }
+.subject-card h3 { margin: 2px 0 4px; font-size: 1.12rem; line-height: 1.35; overflow-wrap: anywhere; }
+.subject-meta { margin: 0; color: #5c7268; font-size: .95rem; }
+.subject-meta strong { color: var(--ink); }
+.subject-dot { margin: 0 7px; color: #e9b558; }
+.subject-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.subject-pill { background: #f1ecd9; border: 1px solid #e3ddc8; border-radius: 999px; padding: 3px 11px; font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; color: inherit; text-decoration: none; }
+.subject-pill:hover { border-color: #e9b558; background: rgba(233, 181, 88, .18); }
+.subject-more { background: transparent; border: 1px dashed #e9b558; color: inherit; border-radius: 999px; padding: 3px 11px; font: inherit; font-size: .86rem; cursor: pointer; font-weight: 600; }
+.subject-more:hover { background: rgba(233, 181, 88, .18); }
+.subject-card .set-links { margin-top: 0; }
+.subject-actions { margin-top: auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.subject-practice-btn { flex: 1 1 170px; text-align: center; text-decoration: none; font-weight: 700; font-size: 1rem; color: #143e35; padding: 13px 18px; border-radius: 13px; background: linear-gradient(180deg, #f7ca93, #e9b558); box-shadow: 0 8px 18px rgba(233, 181, 88, .42), inset 0 1px 0 rgba(255, 255, 255, .65); transition: transform .15s ease, box-shadow .15s ease; }
+.subject-practice-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(233, 181, 88, .55), 0 0 22px rgba(233, 181, 88, .45), inset 0 1px 0 rgba(255, 255, 255, .65); }
+.subject-practice-btn.is-compact { flex: 0 1 200px; }
+.subject-topic-link { background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-decoration-color: #e9b558; text-underline-offset: 4px; padding: 6px 2px; }
+.quickmix-strip { margin-top: 16px; border: 1.5px dashed #e9b558; border-radius: 18px; padding: 16px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: rgba(233, 181, 88, .10); }
+.quickmix-strip p { margin: 0; flex: 1 1 260px; }
+@media (prefers-reduced-motion: reduce) { .subject-card, .subject-practice-btn { transition: none; } }
+
 /* ——— Courses (catalogue + detail, visual pass: courses build) ——— */
 .courses-main { padding-top: 34px; padding-bottom: 30px; }
 .courses-main > h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 8px; }
